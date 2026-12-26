@@ -1,0 +1,26 @@
+.PHONY: setup up down lint test test-security audit
+
+setup:
+	bash scripts/setup-env.sh
+	uv sync --locked
+
+up:
+	docker compose up --build --wait --wait-timeout 300
+
+down:
+	docker compose down
+
+lint:
+	uv run --locked ruff check .
+	uv run --locked ruff format --check .
+	uv run --locked mypy
+
+test:
+	uv run --locked pytest
+
+test-security:
+	uv run --locked pytest tests/security
+
+audit:
+	uv export --locked --no-emit-project --format requirements-txt -o /tmp/secure-rag-requirements.txt -q
+	uv run --locked pip-audit --disable-pip --require-hashes -r /tmp/secure-rag-requirements.txt

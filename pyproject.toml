@@ -1,0 +1,44 @@
+[project]
+name = "secure-rag"
+version = "0.1.0"
+description = "Permission-aware RAG over internal documents, measured against a plain RAG baseline"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastapi>=0.168",
+    "httpx2>=2.18",
+    "psycopg[binary]>=3.3",
+    "pydantic-settings>=2.16",
+    "uvicorn>=0.58",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5",
+    "pip-audit>=2.10",
+    "pytest>=9.2",
+    "ruff>=0.17",
+]
+
+[build-system]
+requires = ["uv_build>=0.14,<0.15"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["src", "tests"]
+mypy_path = "src"
+explicit_package_bases = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"

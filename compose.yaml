@@ -1,0 +1,76 @@
+name: secure-rag
+
+services:
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg18-trixie
+    environment:
+      POSTGRES_DB: secure_rag
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make setup}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?run make setup}
+      OPENFGA_DB_PASSWORD: ${OPENFGA_DB_PASSWORD:?run make setup}
+    volumes:
+      - ./deploy/postgres:/docker-entrypoint-initdb.d:ro
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: the first-run setup server only listens on a Unix socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  openfga-migrate:
+    image: openfga/openfga:v1.23.1
+    command: migrate
+    environment: &openfga-environment
+      OPENFGA_DATASTORE_ENGINE: postgres
+      OPENFGA_DATASTORE_URI: postgres://openfga:${OPENFGA_DB_PASSWORD:?run make setup}@postgres:5432/openfga?sslmode=disable
+      OPENFGA_AUTHN_METHOD: preshared
+      OPENFGA_AUTHN_PRESHARED_KEYS: ${OPENFGA_API_KEY:?run make setup}
+      OPENFGA_PLAYGROUND_ENABLED: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  openfga:
+    image: openfga/openfga:v1.23.1
+    command: run
+    environment: *openfga-environment
+    depends_on:
+      openfga-migrate:
+        condition: service_completed_successfully
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    # shortcut: dev mode with its embedded database, replace when M3 adds the realm.
+    command: start-dev
+    environment:
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?run make setup}
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://secure_rag_app:${APP_DB_PASSWORD:?run make setup}@postgres:5432/secure_rag
+      OPENFGA_URL: http://openfga:8080
+      KEYCLOAK_MANAGEMENT_URL: http://keycloak:9000
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      openfga:
+        condition: service_started
+      keycloak:
+        condition: service_started
+    healthcheck:
+      # /health covers PostgreSQL, OpenFGA and Keycloak, so app healthy means all healthy.
+      test: ["CMD", "/app/.venv/bin/python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/health', timeout=9)"]
+      interval: 5s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+      start_interval: 2s
+
+volumes:
+  postgres-data:
