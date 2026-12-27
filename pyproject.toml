@@ -13,8 +13,10 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "hypothesis>=6.179.0",
     "mypy>=2.5",
     "pip-audit>=2.10",
+    "pyarrow>=27.0.0",
     "pytest>=9.2",
     "ruff>=0.17",
 ]
@@ -35,10 +37,15 @@ select = ["E", "F", "I", "B", "UP", "S"]
 [tool.mypy]
 strict = true
 plugins = ["pydantic.mypy"]
-files = ["src", "tests"]
-mypy_path = "src"
+files = ["src", "tests", "evals"]
+mypy_path = "src:."
 explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = "pyarrow.*"
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "--import-mode=importlib"

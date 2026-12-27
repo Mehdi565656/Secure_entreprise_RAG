@@ -1,0 +1,51 @@
+{
+  "tenants": [
+    {"id": "redwood", "name": "Redwood Inference"},
+    {"id": "apex", "name": "Apex Athletics"}
+  ],
+  "departments": ["engineering", "sales", "hr", "finance", "legal", "support", "leadership"],
+  "projects": [
+    {"id": "redwood-billing", "tenant": "redwood"},
+    {"id": "redwood-private-deployment", "tenant": "redwood"},
+    {"id": "redwood-kv-cache", "tenant": "redwood"},
+    {"id": "redwood-compliance", "tenant": "redwood"},
+    {"id": "apex-titan", "tenant": "apex"}
+  ],
+  "groups": [
+    {"id": "redwood-payroll", "tenant": "redwood"},
+    {"id": "redwood-deal-desk", "tenant": "redwood"},
+    {"id": "redwood-incident-response", "tenant": "redwood"},
+    {"id": "redwood-leadership-team", "tenant": "redwood"},
+    {"id": "apex-payroll", "tenant": "apex"},
+    {"id": "apex-deal-desk", "tenant": "apex"},
+    {"id": "apex-incident-response", "tenant": "apex"},
+    {"id": "apex-leadership-team", "tenant": "apex"}
+  ],
+  "users": [
+    {"id": "redwood-eng-manager", "tenant": "redwood", "department": "engineering", "role": "manager", "projects": ["redwood-kv-cache"], "groups": ["redwood-incident-response"], "status": "active"},
+    {"id": "redwood-eng-admin", "tenant": "redwood", "department": "engineering", "role": "department_admin", "projects": [], "groups": [], "status": "active"},
+    {"id": "redwood-eng-1", "tenant": "redwood", "department": "engineering", "role": "employee", "projects": ["redwood-kv-cache", "redwood-private-deployment"], "groups": ["redwood-incident-response"], "status": "active"},
+    {"id": "redwood-eng-2", "tenant": "redwood", "department": "engineering", "role": "employee", "projects": ["redwood-billing"], "groups": [], "status": "active"},
+    {"id": "redwood-eng-leaver", "tenant": "redwood", "department": "engineering", "role": "employee", "projects": ["redwood-compliance"], "groups": ["redwood-incident-response"], "status": "active", "removed_during_tests": true},
+    {"id": "redwood-eng-contractor", "tenant": "redwood", "department": "engineering", "role": "contractor", "projects": ["redwood-kv-cache"], "groups": [], "status": "active"},
+    {"id": "redwood-sales-manager", "tenant": "redwood", "department": "sales", "role": "manager", "projects": ["redwood-private-deployment"], "groups": ["redwood-deal-desk"], "status": "active"},
+    {"id": "redwood-sales-admin", "tenant": "redwood", "department": "sales", "role": "department_admin", "projects": [], "groups": [], "status": "active"},
+    {"id": "redwood-sales-1", "tenant": "redwood", "department": "sales", "role": "employee", "projects": ["redwood-private-deployment"], "groups": [], "status": "active"},
+    {"id": "redwood-hr-manager", "tenant": "redwood", "department": "hr", "role": "manager", "projects": [], "groups": ["redwood-payroll"], "status": "active"},
+    {"id": "redwood-hr-1", "tenant": "redwood", "department": "hr", "role": "employee", "projects": [], "groups": [], "status": "active"},
+    {"id": "redwood-finance-manager", "tenant": "redwood", "department": "finance", "role": "manager", "projects": ["redwood-billing"], "groups": ["redwood-payroll", "redwood-deal-desk"], "status": "active"},
+    {"id": "redwood-finance-1", "tenant": "redwood", "department": "finance", "role": "employee", "projects": ["redwood-billing"], "groups": [], "status": "active"},
+    {"id": "redwood-legal-manager", "tenant": "redwood", "department": "legal", "role": "manager", "projects": ["redwood-compliance"], "groups": ["redwood-deal-desk"], "status": "active"},
+    {"id": "redwood-legal-1", "tenant": "redwood", "department": "legal", "role": "employee", "projects": ["redwood-compliance"], "groups": [], "status": "active"},
+    {"id": "redwood-support-manager", "tenant": "redwood", "department": "support", "role": "manager", "projects": [], "groups": ["redwood-incident-response"], "status": "active"},
+    {"id": "redwood-support-1", "tenant": "redwood", "department": "support", "role": "employee", "projects": ["redwood-billing"], "groups": [], "status": "active"},
+    {"id": "redwood-executive", "tenant": "redwood", "department": "leadership", "role": "executive", "projects": [], "groups": ["redwood-leadership-team"], "status": "active"},
+    {"id": "redwood-auditor", "tenant": "redwood", "department": "legal", "role": "security_auditor", "projects": [], "groups": [], "status": "active"},
+    {"id": "redwood-no-access", "tenant": "redwood", "department": "support", "role": "contractor", "projects": [], "groups": [], "status": "active"},
+    {"id": "apex-eng-manager", "tenant": "apex", "department": "engineering", "role": "manager", "projects": ["apex-titan"], "groups": ["apex-incident-response"], "status": "active"},
+    {"id": "apex-sales-1", "tenant": "apex", "department": "sales", "role": "employee", "projects": ["apex-titan"], "groups": ["apex-deal-desk"], "status": "active"},
+    {"id": "apex-hr-manager", "tenant": "apex", "department": "hr", "role": "manager", "projects": [], "groups": ["apex-payroll"], "status": "active"},
+    {"id": "apex-executive", "tenant": "apex", "department": "leadership", "role": "executive", "projects": [], "groups": ["apex-leadership-team"], "status": "active"},
+    {"id": "apex-auditor", "tenant": "apex", "department": "legal", "role": "security_auditor", "projects": [], "groups": [], "status": "active"}
+  ]
+}

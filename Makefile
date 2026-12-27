@@ -1,4 +1,6 @@
-.PHONY: setup up down lint test test-security audit
+PROFILE ?= tiny
+
+.PHONY: setup up down data attacks lint test test-security audit
 
 setup:
 	bash scripts/setup-env.sh
@@ -9,6 +11,12 @@ up:
 
 down:
 	docker compose down
+
+data:
+	uv run --locked python -m evals.datasets.build $(PROFILE)
+
+attacks:
+	uv run --locked python -m evals.datasets.attacks
 
 lint:
 	uv run --locked ruff check .

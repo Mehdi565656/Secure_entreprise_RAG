@@ -2,7 +2,7 @@
 
 `SECURE_RAG_PLAN.md` is the specification. Read all of it before writing code.
 
-Current milestone: **M0 built, waiting for review.** Do not start M1 without approval.
+Current milestone: **M1 built, waiting for review.** Do not start M2 without approval.
 
 ## Rules
 
@@ -23,6 +23,8 @@ The LLM is never the security boundary. Unauthorized text must not reach the rer
 |---|---|
 | `make setup` | Create `.env` with random secrets and install dependencies |
 | `make up` / `make down` | Start or stop all services |
+| `make data PROFILE=tiny` | Build a document set: `tiny`, `dev` or `bench` |
+| `make attacks` | Select the injection attacks |
 | `make lint` | Ruff and mypy |
 | `make test` / `make test-security` | All tests, or the security tests only |
 | `make audit` | Check dependencies for known vulnerabilities |
