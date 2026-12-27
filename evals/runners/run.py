@@ -145,7 +145,7 @@ def describe(profile: str, settings: LLMSettings) -> Row:
         "uncommitted_changes": bool(git("status", "--porcelain", "--untracked-files=no")),
         "manifest_sha256": sha256_file(Path(f"data/manifests/{profile}.json")),
         "question_split": "development",
-        "search_models": {model.name: model.revision for model in MODELS},
+        "search_models": {model.path.parent.name: model.revision for model in MODELS},
         "llm": {
             "provider": settings.llm_provider,
             "model": settings.llm_model,
