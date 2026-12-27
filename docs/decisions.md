@@ -43,4 +43,21 @@ pgvector 1.0.0 [turns on iterative scans for HNSW by default](https://github.com
 | The user with no access is a contractor without projects | This needs no extra role. |
 | The company is a hand-written file, not generated | 25 users are easier to read and check that way, and it cannot vary between runs. |
 | `pyarrow` reads the datasets, not the `datasets` library | Two Parquet files do not need it. `pyarrow` and Hypothesis are development dependencies, so the app image is unchanged. |
-| The label review was done by Claude Code | The plan asks for a manual review. A person should check `data/permissions/label-review.csv` before the final report relies on the 10.8% error rate. |
+| The label review was done by Claude Code | It found 13 of 120 labels implausible (10.8%). The project owner then accepted the labels as a whole (2026-12-27), but no answers for single documents were saved. The final report must say that the 10.8% comes from an AI review. |
+
+## M2 (2026-12-27)
+
+| Decision | Reason |
+|---|---|
+| B0 has its own PostgreSQL container and is started only by `make eval-up` | Section 10.1 requires that insecure modes cannot be reached from production. The app has no route to B0 and no connection to its data. |
+| B0 searches both companies' documents together | It is the plain system without permissions that the others are compared with. |
+| Vector search is exact, without an HNSW index | It is the recall reference of section 9.4 and gives the same result every time. Section 10.5 adds the index and compares the methods. |
+| Full-text search matches any word of the question | Requiring every word of a full sentence finds almost nothing. |
+| The models run on the processor with ONNX Runtime | It needs far less space than PyTorch, and leaves the 4 GB graphics card to the language model. |
+| ONNX Runtime's telemetry is switched off in `secure_rag/__init__.py` | Its official builds send usage events to Microsoft by default. A security test checks that the setting is in place before the library loads. |
+| Chunks are cut between words | `tokenizers` 1.0 no longer reports where a token sits in the text. Token counts of whole words add up exactly. |
+| Only Markdown, text and dataset records can be loaded | HTML and PDF must be parsed in a restricted worker (S9), which is part of M5. |
+| The language model is Qwen 3.5 4B through Ollama | The project owner chose a free local model. It fits a 4 GB graphics card, and its weights cannot change between runs. An Anthropic adapter exists but has only been tested against a stand-in. |
+| Answers are scored by word overlap with `answer_facts`, not for correctness | An LLM judge must first be checked against 50 manually scored answers (section 10.3). That belongs to M7. |
+| Scores use the development questions only, from one run | Held-out questions wait for M7, which also repeats each run three times. |
+| `documents.status` and the ACL, outbox, conversation and audit tables do not exist yet | Nothing uses them. Each arrives with its milestone. |

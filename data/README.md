@@ -4,7 +4,7 @@
 
 | Folder | In Git | Contents |
 |---|---|---|
-| `raw/` | No | Downloads: 1.4 GB for documents, 1.9 GB more for attacks |
+| `raw/` | No | Downloads: 1.4 GB for documents, 1.9 GB more for attacks, 1.2 GB for the search models |
 | `generated/` | No | Documents, questions and attacks with their text |
 | `permissions/` | Yes | The company, and per profile the labels, canaries and list of poisoned documents |
 | `manifests/` | Yes | Dataset revisions, chosen questions and attacks, counts, and the checksum of every generated file |
@@ -48,4 +48,4 @@ The `rule` column records what decided the department.
 
 120 documents were drawn at random from `dev` after the rules were final. 13 have an implausible label: 8 a wrong department and 5 a wrong sensitivity. That is an error rate of **10.8%** (95% interval: 6.4% to 17.7%). Every verdict is in [`permissions/label-review.csv`](permissions/label-review.csv).
 
-**Claude Code made this review from titles and the opening of each document. No person has checked it yet.** The errors make the company less realistic. They do not affect the security tests, which compare the system with the labels as they are.
+**Claude Code made this review from titles and the opening of each document. The project owner then accepted the labels as a whole on 2026-12-27, without saved answers for single documents.** The errors make the company less realistic. They do not affect the security tests, which compare the system with the labels as they are.

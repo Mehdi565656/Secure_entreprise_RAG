@@ -1,8 +1,10 @@
+import hashlib
 import json
 import shutil
 from pathlib import Path
 from typing import Any
 
+import httpx2
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
@@ -239,3 +241,22 @@ def test_a_file_with_a_wrong_checksum_is_not_kept(
     with pytest.raises(ValueError, match="checksum mismatch"):
         download.download(download.Source("file.bin", "https://example.com", "r", "0" * 64))
     assert list(tmp_path.iterdir()) == []
+
+
+def test_a_dropped_connection_is_retried_after_a_growing_wait(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    waits: list[int] = []
+
+    def fetch(url: str, partial: Path) -> None:
+        if len(waits) < 3:
+            raise httpx2.ConnectError("offline")
+        partial.write_bytes(b"whole")
+
+    monkeypatch.setattr(download, "RAW", tmp_path)
+    monkeypatch.setattr(download, "_fetch", fetch)
+    monkeypatch.setattr("time.sleep", waits.append)
+    digest = hashlib.sha256(b"whole").hexdigest()
+    download.download(download.Source("file.bin", "https://example.com", "r", digest))
+    assert waits == [5, 10, 20]
+    assert (tmp_path / "file.bin").read_bytes() == b"whole"

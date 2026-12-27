@@ -4,10 +4,14 @@ version = "0.1.0"
 description = "Permission-aware RAG over internal documents, measured against a plain RAG baseline"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "alembic>=1.20.1",
     "fastapi>=0.168",
     "httpx2>=2.18",
+    "numpy>=2.5.5",
+    "onnxruntime>=1.32.0",
     "psycopg[binary]>=3.3",
     "pydantic-settings>=2.16",
+    "tokenizers>=1.0.1",
     "uvicorn>=0.58",
 ]
 
@@ -19,6 +23,7 @@ dev = [
     "pyarrow>=27.0.0",
     "pytest>=9.2",
     "ruff>=0.17",
+    "testcontainers[postgres]>=4.16.0",
 ]
 
 [build-system]
@@ -42,7 +47,7 @@ mypy_path = "src:."
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
-module = "pyarrow.*"
+module = ["onnxruntime.*", "pyarrow.*", "testcontainers.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

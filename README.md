@@ -2,7 +2,7 @@
 
 An assistant that answers questions over internal documents, where permissions are enforced in code and in the database, never by the language model. It is measured against a plain RAG baseline.
 
-**Status:** M1 (data). The services start, and the test company, its documents, permissions and attacks can be built. There is no retrieval, sign-in or chat yet.
+**Status:** M2 (baseline). The plain RAG system without any security, called B0, can be loaded and scored. It exists only for comparison. There is no sign-in, permission check or chat page yet.
 
 ## Run it
 
@@ -15,14 +15,24 @@ You need Docker with Compose, [uv](https://docs.astral.sh/uv/), Git and, optiona
 | `make down` | `docker compose down` |
 | `make data PROFILE=tiny` | `uv run --locked python -m evals.datasets.build tiny` |
 | `make attacks` | `uv run --locked python -m evals.datasets.attacks` |
+| `make eval-up` | `docker compose --profile eval up --wait eval-postgres` |
+| `make ingest PROFILE=tiny` | `uv run --locked python -m evals.runners.run ingest tiny` |
+| `make eval SYSTEM=B0 PROFILE=tiny` | `uv run --locked python -m evals.runners.run eval tiny --system B0` |
 | `make test` | `uv run --locked pytest` |
 | `make test-security` | `uv run --locked pytest tests/security` |
 
 After `make up`, <http://127.0.0.1:8000/health> returns 200 when PostgreSQL, OpenFGA and Keycloak all answer, and 503 when any of them does not. Only this port is published, and only to your own machine.
 
-`make setup` writes random secrets to `.env`, which Git ignores. The database stores its passwords on first start, so if you replace `.env`, also run `docker compose down --volumes`. **That deletes the local database.**
+`make setup` writes random secrets to `.env`, which Git ignores. If `.env` exists, it only adds missing settings. The database stores its passwords on first start, so if you replace `.env`, also run `docker compose down --volumes`. **That deletes the local database.**
 
-`make data` downloads 1.4 GB the first time, and `make attacks` 1.9 GB. The tests need neither.
+`make data` downloads 1.4 GB the first time, and `make attacks` 1.9 GB. The tests need neither, but they need Docker.
+
+## Score the baseline
+
+1. Install [Ollama](https://ollama.com/download), start it and run `ollama pull qwen3.5:4b`. To use another model, change the `LLM_` settings in `.env`.
+2. Run `make eval-up`, `make data`, `make ingest` and `make eval`. The first run downloads 1.2 GB of search models.
+
+Scores go to `reports/B0-<profile>/summary.json`, and each answer to `results.jsonl` beside it.
 
 `make lint` and `make audit` run the remaining CI checks. The other commands in the plan arrive with the milestones that need them.
 

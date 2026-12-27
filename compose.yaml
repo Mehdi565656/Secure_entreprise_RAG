@@ -72,5 +72,24 @@ services:
       start_period: 180s
       start_interval: 2s
 
+  # Only for measuring the insecure baseline. Started by "make eval-up", never by "make up".
+  eval-postgres:
+    image: pgvector/pgvector:1.0.0-pg18-trixie
+    profiles: [eval]
+    environment:
+      POSTGRES_PASSWORD: ${EVAL_DB_PASSWORD:?run make setup}
+    # The default 64 MB of shared memory is too small for parallel queries.
+    shm_size: 512mb
+    volumes:
+      - eval-postgres-data:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
 volumes:
   postgres-data:
+  eval-postgres-data:

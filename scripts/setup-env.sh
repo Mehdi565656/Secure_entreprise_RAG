@@ -1,18 +1,17 @@
 #!/usr/bin/env bash
 # Create .env from .env.example with a different random value for each secret.
+# An existing .env keeps its values and only gains the settings it does not have yet.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [ -e .env ]; then
-  echo ".env already exists, leaving it unchanged"
-  exit 0
-fi
 umask 077
+touch .env
+if [ -n "$(tail -c 1 .env)" ]; then echo >> .env; fi
 while IFS= read -r line; do
-  secret=$(openssl rand -hex 24)
+  case $line in \#* | '') continue ;; esac
+  if grep -q "^${line%%=*}=" .env; then continue; fi
   case $line in
-    *=change-me) echo "${line%change-me}$secret" ;;
-    *) echo "$line" ;;
+    *=change-me) echo "${line%change-me}$(openssl rand -hex 24)" >> .env ;;
+    *) echo "$line" >> .env ;;
   esac
-done < .env.example > .env.tmp
-mv .env.tmp .env
-echo "created .env"
+  echo "added ${line%%=*} to .env"
+done < .env.example

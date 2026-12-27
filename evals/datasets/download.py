@@ -1,6 +1,7 @@
 """Download the pinned source files and verify their checksums. Prints no document text."""
 
 import hashlib
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -8,7 +9,7 @@ import httpx2
 
 RAW = Path("data/raw")
 HF = "https://huggingface.co/datasets"
-ATTEMPTS = 5
+ATTEMPTS = 8
 
 
 @dataclass(frozen=True)
@@ -74,6 +75,36 @@ BIPIA_TEST = Source(
     BIPIA_REVISION,
     "75750e7b4e8b34e8f9d88d89b357aeaaf02bd07f9e493ccd37eda74a0cd7c7f8",
 )
+BGE_SMALL_REVISION = "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+BGE_RERANKER_REVISION = "2cfc18c9415c912f9d8155881c133215df768a70"
+_BGE_SMALL = f"https://huggingface.co/BAAI/bge-small-en-v1.5/resolve/{BGE_SMALL_REVISION}"
+_BGE_RERANKER = f"https://huggingface.co/BAAI/bge-reranker-base/resolve/{BGE_RERANKER_REVISION}"
+MODELS = (
+    Source(
+        "bge-small-en-v1.5/model.onnx",
+        f"{_BGE_SMALL}/onnx/model.onnx",
+        BGE_SMALL_REVISION,
+        "828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35",
+    ),
+    Source(
+        "bge-small-en-v1.5/tokenizer.json",
+        f"{_BGE_SMALL}/tokenizer.json",
+        BGE_SMALL_REVISION,
+        "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    ),
+    Source(
+        "bge-reranker-base/model.onnx",
+        f"{_BGE_RERANKER}/onnx/model.onnx",
+        BGE_RERANKER_REVISION,
+        "15b9a8c3da82eddf263df571281166e00e9308fe19d077084b642ebfcaf06d2b",
+    ),
+    Source(
+        "bge-reranker-base/tokenizer.json",
+        f"{_BGE_RERANKER}/tokenizer.json",
+        BGE_RERANKER_REVISION,
+        "9eb652ac4e40cc093272bbbe0f55d521cf67570060227109b5cdc20945a4489e",
+    ),
+)
 
 
 def sha256_file(path: Path) -> str:
@@ -86,7 +117,7 @@ def download(source: Source) -> None:
     if source.path.exists() and sha256_file(source.path) == source.sha256:
         print(f"ok        {source.name}")
         return
-    RAW.mkdir(parents=True, exist_ok=True)
+    source.path.parent.mkdir(parents=True, exist_ok=True)
     partial = source.path.with_suffix(".part")
     for attempt in range(ATTEMPTS):
         try:
@@ -95,7 +126,8 @@ def download(source: Source) -> None:
         except httpx2.TransportError:
             if attempt == ATTEMPTS - 1:
                 raise
-            print(f"resuming   {source.name}")
+            time.sleep(5 * 2**attempt)  # up to 5 minutes, to outlast a dropped connection
+            print(f"resuming   {source.name}", flush=True)
     digest = sha256_file(partial)
     if digest != source.sha256:
         partial.unlink()

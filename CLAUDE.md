@@ -2,7 +2,7 @@
 
 `SECURE_RAG_PLAN.md` is the specification. Read all of it before writing code.
 
-Current milestone: **M1 built, waiting for review.** Do not start M2 without approval.
+Current milestone: **M2 built, waiting for review.** Do not start M3 without approval.
 
 ## Rules
 
@@ -25,6 +25,9 @@ The LLM is never the security boundary. Unauthorized text must not reach the rer
 | `make up` / `make down` | Start or stop all services |
 | `make data PROFILE=tiny` | Build a document set: `tiny`, `dev` or `bench` |
 | `make attacks` | Select the injection attacks |
+| `make eval-up` | Start the separate database for the insecure baseline |
+| `make ingest PROFILE=tiny` | Load a document set into that database |
+| `make eval SYSTEM=B0 PROFILE=tiny` | Score a system and save the result in `reports/` |
 | `make lint` | Ruff and mypy |
 | `make test` / `make test-security` | All tests, or the security tests only |
 | `make audit` | Check dependencies for known vulnerabilities |
@@ -34,4 +37,5 @@ The LLM is never the security boundary. Unauthorized text must not reach the rer
 ## This machine
 
 - Git: `D:\PROJECTS\Git\cmd\git.exe`
+- Ollama: `D:\PROJECTS\Ollama\app\ollama.exe`, with `OLLAMA_MODELS=D:\PROJECTS\Ollama\models`
 - Skills: `D:\PROJECTS\Skills`. Use `ponytail` for all coding work. Use `graphify` once the codebase is large enough that text search is slow.
