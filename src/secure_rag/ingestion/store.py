@@ -13,6 +13,9 @@ from secure_rag.ingestion.chunking import CHUNK_TOKENS, OVERLAP_TOKENS, split
 # Changing how documents are cut or embedded must reload them, so it is part of the hash.
 INDEX_VERSION = f"bge-small-en-v1.5/{CHUNK_TOKENS}/{OVERLAP_TOKENS}/1"
 Embed = Callable[[Sequence[str]], Sequence[Sequence[float]]]
+# A few source rows repeat the whole text as the title. Every chunk carries the title, so it must
+# stay short. The longest real title in the `dev` set has 369 characters.
+MAX_TITLE = 400
 
 
 @dataclass(frozen=True)
@@ -26,6 +29,9 @@ class Document:
     sensitivity: str
     trust_level: str
     content: str
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "title", self.title[:MAX_TITLE])
 
     @property
     def content_hash(self) -> str:

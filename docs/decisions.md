@@ -55,9 +55,10 @@ pgvector 1.0.0 [turns on iterative scans for HNSW by default](https://github.com
 | Full-text search matches any word of the question | Requiring every word of a full sentence finds almost nothing. |
 | The models run on the processor with ONNX Runtime | It needs far less space than PyTorch, and leaves the 4 GB graphics card to the language model. |
 | ONNX Runtime's telemetry is switched off in `secure_rag/__init__.py` | Its official builds send usage events to Microsoft by default. A security test checks that the setting is in place before the library loads. |
+| Titles are cut to 400 characters when a document is loaded | In 23 `dev` documents the dataset repeats the whole text as the title. Every chunk carries its title, so the prompt no longer fitted the model. Real titles have at most 369 characters. |
 | Chunks are cut between words | `tokenizers` 1.0 no longer reports where a token sits in the text. Token counts of whole words add up exactly. |
 | Only Markdown, text and dataset records can be loaded | HTML and PDF must be parsed in a restricted worker (S9), which is part of M5. |
-| The language model is Qwen 3.5 4B through Ollama | The project owner chose a free local model. It fits a 4 GB graphics card, and its weights cannot change between runs. An Anthropic adapter exists but has only been tested against a stand-in. |
+| The language model is Qwen 3.5 4B through Ollama | The project owner chose a free local model. With an 8,192-token context, about half of it fits on the 4 GB graphics card and the rest runs on the processor. Its weights cannot change between runs. An Anthropic adapter exists but has only been tested against a stand-in. |
 | Answers are scored by word overlap with `answer_facts`, not for correctness | An LLM judge must first be checked against 50 manually scored answers (section 10.3). That belongs to M7. |
 | Scores use the development questions only, from one run | Held-out questions wait for M7, which also repeats each run three times. |
 | `documents.status` and the ACL, outbox, conversation and audit tables do not exist yet | Nothing uses them. Each arrives with its milestone. |

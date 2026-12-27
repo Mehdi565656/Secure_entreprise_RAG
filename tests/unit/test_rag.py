@@ -11,6 +11,7 @@ from evals.runners.metrics import percentile, score, summarize
 from secure_rag.generation import llm
 from secure_rag.generation.prompt import ABSTAIN, abstained, build_prompt, cited_numbers
 from secure_rag.ingestion.chunking import split
+from secure_rag.ingestion.store import MAX_TITLE, Document
 from secure_rag.retrieval import search
 from secure_rag.retrieval.search import Chunk, fuse, rerank, select
 
@@ -38,6 +39,13 @@ def test_chunks_cover_every_word_in_order(words: int, size: int, data: st.DataOb
 
 def test_a_very_long_word_is_cut() -> None:
     assert split("x" * 250, TOKENIZER, 1, 0) == ["x" * 100, "x" * 100, "x" * 50]
+
+
+def test_a_title_that_repeats_the_whole_text_is_shortened() -> None:
+    body = "word " * 1000
+    document = Document("t", "d", "slack", body, "sales", None, "internal", "trusted", body)
+    assert document.title == body[:MAX_TITLE]
+    assert document.content == body
 
 
 def test_fusion_prefers_a_chunk_found_by_both_searches() -> None:
