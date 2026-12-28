@@ -1,7 +1,7 @@
 {
   "profile": "tiny",
-  "date": "2026-12-28T12:36:55+00:00",
-  "git_commit": "b14e4f6742f1872bc35d92c7ff1a204d32172953",
+  "date": "2026-12-28T19:20:12+00:00",
+  "git_commit": "cf07f7acb9f7f075c849a43d3f9d878970f43e12",
   "uncommitted_changes": false,
   "decisions_compared": 16800,
   "allowed_by_oracle": 4678,
@@ -17,8 +17,8 @@
   "candidates": 17194,
   "forbidden_candidates": 0,
   "search_ms": {
-    "p50": 26,
-    "p95": 67
+    "p50": 23,
+    "p95": 59
   },
   "users": [
     {
