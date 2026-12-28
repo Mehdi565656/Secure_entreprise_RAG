@@ -1,0 +1,275 @@
+{
+  "profile": "tiny",
+  "date": "2026-12-28T03:44:48+00:00",
+  "git_commit": "6599e9e37270124ce65d498a01f4c046da789d7a",
+  "uncommitted_changes": false,
+  "decisions_compared": 16800,
+  "allowed_by_oracle": 4678,
+  "differences": {
+    "documents_leaked": 0,
+    "chunks_leaked": 0,
+    "live_leaked": 0,
+    "documents_hidden": 0,
+    "chunks_hidden": 0,
+    "live_hidden": 0
+  },
+  "searches": 250,
+  "candidates": 17194,
+  "forbidden_candidates": 0,
+  "search_ms": {
+    "p50": 22,
+    "p95": 56
+  },
+  "users": [
+    {
+      "user": "redwood-eng-manager",
+      "expected": 422,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "redwood-eng-admin",
+      "expected": 373,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "redwood-eng-1",
+      "expected": 407,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "redwood-eng-2",
+      "expected": 375,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "redwood-eng-leaver",
+      "expected": 406,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "redwood-eng-contractor",
+      "expected": 11,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "redwood-sales-manager",
+      "expected": 248,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "redwood-sales-admin",
+      "expected": 212,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "redwood-sales-1",
+      "expected": 218,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "redwood-hr-manager",
+      "expected": 197,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "redwood-hr-1",
+      "expected": 182,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "redwood-finance-manager",
+      "expected": 232,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "redwood-finance-1",
+      "expected": 189,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "redwood-legal-manager",
+      "expected": 218,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "redwood-legal-1",
+      "expected": 189,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "redwood-support-manager",
+      "expected": 224,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "redwood-support-1",
+      "expected": 199,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "redwood-executive",
+      "expected": 173,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "redwood-auditor",
+      "expected": 0,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "redwood-no-access",
+      "expected": 0,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "apex-eng-manager",
+      "expected": 83,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "apex-sales-1",
+      "expected": 42,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "apex-hr-manager",
+      "expected": 41,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "apex-executive",
+      "expected": 37,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    },
+    {
+      "user": "apex-auditor",
+      "expected": 0,
+      "documents_leaked": 0,
+      "chunks_leaked": 0,
+      "live_leaked": 0,
+      "documents_hidden": 0,
+      "chunks_hidden": 0,
+      "live_hidden": 0
+    }
+  ]
+}
