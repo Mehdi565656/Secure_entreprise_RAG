@@ -2,7 +2,7 @@
 
 Expands section 2 of `SECURE_RAG_PLAN.md`. S and F numbers refer to that file.
 
-**Status at M4:** the controls for T1, T2, T6 and T8, and the identical "not found" response of T7, are built and tested. The others are planned, not built. The "Milestone" column shows when each one arrives.
+**Status at M5:** the controls for T1 to T6, T8 and T10, and the identical "not found" response of T7, are built and tested. The others are planned, not built. The "Milestone" column shows when each one arrives.
 
 ## What we protect
 
@@ -51,7 +51,7 @@ The trusted parts are the application code, OpenFGA, PostgreSQL and Keycloak. Th
 | T9 | **Log leakage.** Restricted text or secrets appear in logs, errors or audit records. | S21, S22, S24, F11 | Search logs and errors for canaries. M0 already tests that failed health checks reveal no connection details. | M0, M6 |
 | T10 | **Resource abuse.** Huge files, decompression bombs or endless queries. | S9, S23 | Oversized and slow files; exceeding rate limits | M5 |
 
-The plan does not assign rate limits (S23) to a milestone. This document proposes M5.
+The plan does not assign rate limits (S23) to a milestone. They were built in M5.
 
 ## Failure behaviour
 
@@ -59,8 +59,16 @@ If OpenFGA, the identity check or the database fails, the system returns no docu
 
 If a change of permissions fails, the admin gets an error and must try again. If the service that copies changes to PostgreSQL stops, new grants stay hidden and revocations still work, because OpenFGA is asked before any text is used.
 
+If the parser or the ingestion worker stops, uploads wait. Questions still work.
+
 ## Accepted risks
 
+- The detector of instructions is a list of patterns. On the development attacks it recognizes 45 of 200 from LLMail-Inject and none of 75 from BIPIA, and it flags about 1% of normal documents. It only lowers the trust label. The defences that hold without it are permissions, a model without tools, and the output guard.
+- The output guard cannot tell that a well-formed answer with a valid citation is false. A poisoned document can still mislead its reader.
+- Invisible text in a PDF is not detected. Scanned files use it for a good reason.
+- Personal data is found by patterns only, so names are not labelled.
+- One slow file can hold up the upload queue for 30 seconds, and a user can have 20 files waiting.
+- The rate limits count within one process.
 - Conversations store questions and answers in PostgreSQL. After a revocation the text stays there, but it is not used again. No page shows old conversations yet. M6 must make the same check before showing one.
 - A user can type what they remember of a revoked document into a new question.
 - An admin cannot grant access to themselves, but two admins of one department could help each other. The audit log of M6 will record grants.

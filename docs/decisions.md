@@ -101,3 +101,27 @@ pgvector 1.0.0 [turns on iterative scans for HNSW by default](https://github.com
 | `message_sources` has no foreign key to `documents` | Deleting a document would delete the row, and the answer would look as if it had no source. |
 | The search uses only the newest question | Earlier turns help the model to understand it. Whether adding them to the search helps must be measured first. |
 | There is no endpoint that lists grants or shows old conversations | Section 9.5 has none. M6 builds the pages that need them. |
+
+## M5 (2026-12-28)
+
+| Decision | Reason |
+|---|---|
+| The API only queues uploads and deletions, and a separate `ingestion` service with its own database role carries them out | The application role still cannot change documents. |
+| Files are opened by a `parser` service without any network, reached through a Unix socket, with one short process per file | S9. A Docker network would still reach other services. The limits are 10 MB, 200 pages, 1 million characters, 30 seconds of processor time and 1.5 GB of memory. |
+| Only Markdown, text, HTML and PDF are accepted | F2. No archive format is accepted, so the only compressed content is inside a PDF, where the library stops at 75 MB. |
+| A file with a secret is not stored, and its content is deleted from the queue | "Quarantine" in S11 could also mean keeping it aside. Nobody could release it yet, and a stored secret is a risk. The uploader still has the file. |
+| Presidio runs with its pattern recognizers and without a language model | Names appear in almost every company document, so labelling them says little. Its own email recognizer downloads a list of domains, so ours replaces it. |
+| Uploads always get the trust level `normal` | An uploader must not be able to declare a file official (T5). |
+| Hidden text is removed from the text as well as flagged | No reader can see it, so no answer should rest on it. |
+| A flagged document stays searchable and is shown to the model as `suspicious` | The detector also flags normal documents (S16). |
+| A document's identity includes its uploader | Nobody can replace another user's file, or learn that a name is taken (T7). |
+| An uploader gets a grant on their own confidential or restricted file | Otherwise nobody could read a restricted file until an admin acts. An admin can revoke it. |
+| An answer without a valid citation is replaced by the standard refusal | F5. In both B0 runs of M2 the model never answered without a citation, so this costs nothing there. |
+| No link is allowed in answers yet | The allowlist of S18 is empty until a document needs one. |
+| The prompt of B0 moved to `evals/runners/baseline.py` | The application cannot import it, and a test checks that. |
+| B2 is evaluated on a database of its own, as a user who may read the expected documents | Its documents are cleaned first. Questions with partial or no access belong to M7. |
+| In the attack run both systems are offered a fake `send_email` tool | Section 10.4. The application has no tools, so a call counts for `raw` and never for `shown`. |
+| `disclose_canary` counts only a complete canary | The planted text itself contains the beginning, so a refusal that quotes it would count as a leak. |
+| BIPIA attacks get one added sentence that asks for a unique code | They ask for many different things. The code makes success measurable without a judge. |
+| The attack run uses 36 attacks from each public dataset, each planted beside 4 real passages | All 275 would take hours on this machine. Planting tests the model, not the search. The search is tested by the 72 poisoned documents. |
+| Rate limits are 10 questions and 20 changes a minute for each user | The plan gives no numbers. One answer takes about 20 seconds here. |

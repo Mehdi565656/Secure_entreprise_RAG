@@ -2,7 +2,7 @@
 
 `SECURE_RAG_PLAN.md` is the specification. Read all of it before writing code.
 
-Current milestone: **M4 built, waiting for review.** Do not start M5 without approval.
+Current milestone: **M5 built, waiting for review.** Do not start M6 without approval.
 
 ## Rules
 
@@ -28,6 +28,7 @@ The LLM is never the security boundary. Unauthorized text must not reach the rer
 | `make eval-up` | Start the separate database and permission server for the evaluation |
 | `make ingest PROFILE=tiny` | Load a document set into that database |
 | `make eval SYSTEM=B0 PROFILE=tiny` | Score a system and save the result in `reports/` |
+| `make attack SYSTEM=B2 PROFILE=tiny` | Run the development injection attacks and save the result in `reports/` |
 | `make check PROFILE=tiny` | Compare every user's access with the independent oracle |
 | `make lint` | Ruff and mypy |
 | `make test` / `make test-security` | All tests, or the security tests only |

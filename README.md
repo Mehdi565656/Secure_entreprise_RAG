@@ -2,7 +2,7 @@
 
 An assistant that answers questions over internal documents, where permissions are enforced in code and in the database, never by the language model. It is measured against a plain RAG baseline.
 
-**Status:** M4 (revocation and history). The API checks who is asking and what they may read before any text reaches a model. Department admins can grant and revoke access, and an earlier answer is reused only while every document behind it may still be read. There is no sign-in or chat page yet (M6), and the running app holds no documents until uploads arrive (M5). The plain system without security, called B0, exists only for comparison.
+**Status:** M5 (uploads, injection and output defences). The API checks who is asking and what they may read before any text reaches a model. Department admins can grant and revoke access, and an earlier answer is reused only while every document behind it may still be read. Uploaded files are opened in a container without a network, and every answer is checked before anyone sees it. There is no sign-in or chat page yet (M6), so the running app is empty until someone uploads through the API. The plain system without security, called B0, exists only for comparison.
 
 ## Run it
 
@@ -18,6 +18,7 @@ You need Docker with Compose, [uv](https://docs.astral.sh/uv/), Git and, optiona
 | `make eval-up` | `docker compose --profile eval up --wait eval-postgres eval-openfga` |
 | `make ingest PROFILE=tiny` | `uv run --locked python -m evals.runners.run ingest tiny` |
 | `make eval SYSTEM=B0 PROFILE=tiny` | `uv run --locked python -m evals.runners.run eval tiny --system B0` |
+| `make attack SYSTEM=B2 PROFILE=tiny` | `uv run --locked python -m evals.runners.attacks tiny --system B2` |
 | `make check PROFILE=tiny` | `uv run --locked python -m evals.runners.run check tiny` |
 | `make test` | `uv run --locked pytest` |
 | `make test-security` | `uv run --locked pytest tests/security` |
@@ -36,6 +37,19 @@ After `make up`, <http://127.0.0.1:8000/health> returns 200 when PostgreSQL, Ope
 Scores go to `reports/B0-<profile>/summary.json`, and each answer to `results.jsonl` beside it.
 
 `make lint` and `make audit` run the remaining CI checks. The other commands in the plan arrive with the milestones that need them.
+
+## Attack the system
+
+B2 is the application's own pipeline. It has its own database, because its documents are cleaned first:
+
+```bash
+make ingest SYSTEM=B2
+make attack SYSTEM=B0
+make attack SYSTEM=B2
+make eval SYSTEM=B2
+```
+
+`make attack` needs Ollama, `make data` and `make attacks`. It runs our 72 poisoned documents and 72 public attacks, and offers the model a fake `send_email` tool that only records its arguments. Results go to `reports/attacks-<system>-<profile>/`, before and after the output guard.
 
 ## Check the permissions
 
@@ -59,6 +73,16 @@ A department admin sends these requests with their access token. `principal_id` 
 Only `confidential` and `restricted` documents accept grants, and admins cannot grant access to themselves. The `permission-worker` service copies each change from OpenFGA to PostgreSQL. If it stops, new grants wait, but revocations still work.
 
 `POST /api/chat` returns a `conversation_id`. Send it with the next question to continue the conversation.
+
+## Upload and delete documents
+
+| Request | Effect |
+|---|---|
+| `POST /api/documents`, a form with `file`, `department` and optionally `sensitivity` and `project` | Queues a Markdown, text, HTML or PDF file of at most 10 MB. You must belong to the department, and to the project if you name one. |
+| `GET /api/uploads/{id}` | Shows whether the file is waiting, done, quarantined or failed, and what was flagged |
+| `DELETE /api/documents/{id}` | Removes a document. Only its uploader or a department admin can do this. |
+
+Uploading a file with the same name again replaces your earlier version. A file with a password, key or token is not stored. Each user can ask 10 questions and make 20 changes a minute.
 
 ## Documents
 
