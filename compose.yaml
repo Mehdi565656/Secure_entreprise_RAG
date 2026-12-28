@@ -6,10 +6,7 @@ services:
     environment:
       POSTGRES_DB: secure_rag
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make setup}
-      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?run make setup}
-      OPENFGA_DB_PASSWORD: ${OPENFGA_DB_PASSWORD:?run make setup}
     volumes:
-      - ./deploy/postgres:/docker-entrypoint-initdb.d:ro
       - postgres-data:/var/lib/postgresql
     healthcheck:
       # Over TCP: the first-run setup server only listens on a Unix socket.
@@ -17,6 +14,20 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+
+  postgres-roles:
+    image: pgvector/pgvector:1.0.0-pg18-trixie
+    command: psql -h postgres -U postgres -d secure_rag -f /roles.sql
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?run make setup}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?run make setup}
+      OPENFGA_DB_PASSWORD: ${OPENFGA_DB_PASSWORD:?run make setup}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?run make setup}
+    volumes:
+      - ./deploy/postgres/roles.sql:/roles.sql:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   openfga-migrate:
     image: openfga/openfga:v1.23.1
@@ -28,39 +39,84 @@ services:
       OPENFGA_AUTHN_PRESHARED_KEYS: ${OPENFGA_API_KEY:?run make setup}
       OPENFGA_PLAYGROUND_ENABLED: "false"
     depends_on:
-      postgres:
-        condition: service_healthy
+      postgres-roles:
+        condition: service_completed_successfully
 
   openfga:
     image: openfga/openfga:v1.23.1
     command: run
     environment: *openfga-environment
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/grpc_health_probe", "-addr=127.0.0.1:8081"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
     depends_on:
       openfga-migrate:
         condition: service_completed_successfully
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.4
-    # shortcut: dev mode with its embedded database, replace when M3 adds the realm.
-    command: start-dev
+    command: start --import-realm
     environment:
       KC_HEALTH_ENABLED: "true"
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?run make setup}
+      # Plain HTTP on this machine only. A real deployment needs TLS.
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME: http://127.0.0.1:8080
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?run make setup}
+    volumes:
+      - ./deploy/keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres-roles:
+        condition: service_completed_successfully
+
+  # Creates tables and the permission model. Only this service gets the owner's password.
+  setup:
+    build: .
+    command: /app/.venv/bin/python -m secure_rag.setup
+    environment:
+      OWNER_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?run make setup}@postgres:5432/secure_rag
+      OPENFGA_URL: http://openfga:8080
+      OPENFGA_API_KEY: ${OPENFGA_API_KEY:?run make setup}
+    depends_on:
+      postgres-roles:
+        condition: service_completed_successfully
+      openfga:
+        condition: service_healthy
 
   app:
     build: .
     environment:
       DATABASE_URL: postgresql://secure_rag_app:${APP_DB_PASSWORD:?run make setup}@postgres:5432/secure_rag
       OPENFGA_URL: http://openfga:8080
+      OPENFGA_API_KEY: ${OPENFGA_API_KEY:?run make setup}
       KEYCLOAK_MANAGEMENT_URL: http://keycloak:9000
+      # The issuer is the address the browser uses. The keys are fetched inside the network.
+      OIDC_ISSUER: http://127.0.0.1:8080/realms/secure-rag
+      OIDC_AUDIENCE: secure-rag-api
+      OIDC_KEYS_URL: http://keycloak:8080/realms/secure-rag/protocol/openid-connect/certs
+      MODELS_DIR: /models
+      LLM_PROVIDER: ${LLM_PROVIDER:?run make setup}
+      LLM_MODEL: ${LLM_MODEL:?run make setup}
+      # Ollama runs on the host, outside Docker.
+      LLM_URL: ${APP_LLM_URL:-http://host.docker.internal:11434}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      - ./data/raw/bge-small-en-v1.5:/models/bge-small-en-v1.5:ro
+      - ./data/raw/bge-reranker-base:/models/bge-reranker-base:ro
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
-      postgres:
-        condition: service_healthy
-      openfga:
-        condition: service_started
+      setup:
+        condition: service_completed_successfully
       keycloak:
         condition: service_started
     healthcheck:
@@ -72,7 +128,7 @@ services:
       start_period: 180s
       start_interval: 2s
 
-  # Only for measuring the insecure baseline. Started by "make eval-up", never by "make up".
+  # Only for measuring the systems, including the insecure one. Started by "make eval-up", never by "make up".
   eval-postgres:
     image: pgvector/pgvector:1.0.0-pg18-trixie
     profiles: [eval]
@@ -86,6 +142,23 @@ services:
       - "127.0.0.1:5433:5432"
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Permissions for the evaluation, kept in memory and loaded again by each run.
+  eval-openfga:
+    image: openfga/openfga:v1.23.1
+    command: run
+    profiles: [eval]
+    environment:
+      OPENFGA_AUTHN_METHOD: preshared
+      OPENFGA_AUTHN_PRESHARED_KEYS: ${OPENFGA_API_KEY:?run make setup}
+      OPENFGA_PLAYGROUND_ENABLED: "false"
+    ports:
+      - "127.0.0.1:8082:8080"
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/grpc_health_probe", "-addr=127.0.0.1:8081"]
       interval: 5s
       timeout: 5s
       retries: 20

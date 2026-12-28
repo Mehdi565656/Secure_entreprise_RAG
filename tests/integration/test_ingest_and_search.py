@@ -1,18 +1,15 @@
 """Loading and searching against a real PostgreSQL, with stand-ins for the large models."""
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Sequence
 from dataclasses import replace
 
 import psycopg
 import pytest
-from testcontainers.community.postgres import PostgresContainer
 from tokenizers import Tokenizer, models, pre_tokenizers
 
-from secure_rag.db.migrate import migrate
 from secure_rag.ingestion.store import Document, ingest, remove_missing
 from secure_rag.retrieval.search import hybrid_search
 
-IMAGE = "pgvector/pgvector:1.0.0-pg18-trixie"
 _SPEC = Tokenizer(models.WordLevel({"[UNK]": 0}, unk_token="[UNK]"))
 _SPEC.pre_tokenizer = pre_tokenizers.WhitespaceSplit()
 TOKENIZER = _SPEC.compile()
@@ -33,21 +30,10 @@ def embed(texts: Sequence[str]) -> list[list[float]]:
     return [[1.0 if "lunch" in text.lower() else 0.0, 1.0] + [0.0] * 382 for text in texts]
 
 
-@pytest.fixture(scope="module")
-def database() -> Iterator[str]:
-    with PostgresContainer(IMAGE, driver=None) as container:
-        url = container.get_connection_url()
-        migrate(url)
-        migrate(url)  # a second run must do nothing
-        yield url
-
-
 @pytest.fixture
-def connection(database: str) -> Iterator[psycopg.Connection]:
-    with psycopg.connect(database, autocommit=True) as open_connection:
-        open_connection.execute("TRUNCATE tenants CASCADE")
-        open_connection.execute("INSERT INTO tenants VALUES ('redwood', 'A'), ('apex', 'B')")
-        yield open_connection
+def connection(owner: psycopg.Connection) -> psycopg.Connection:
+    owner.execute("INSERT INTO tenants VALUES ('redwood', 'A'), ('apex', 'B')")
+    return owner
 
 
 def load(connection: psycopg.Connection, *documents: Document) -> int:

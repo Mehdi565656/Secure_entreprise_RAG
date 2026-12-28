@@ -24,7 +24,7 @@ def _document(
     )
 
 
-@pytest.mark.parametrize(
+RULES = pytest.mark.parametrize(
     ("user", "document", "allowed"),
     [
         # public_internal: every employee, excluding contractors
@@ -66,6 +66,9 @@ def _document(
         ("redwood-hr-manager", _document("surprise"), False),
     ],
 )
+
+
+@RULES
 def test_access_rules(user: str, document: Document, allowed: bool) -> None:
     assert can_read(USERS[user], document) is allowed
 

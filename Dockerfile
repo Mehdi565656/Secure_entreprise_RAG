@@ -8,5 +8,7 @@ COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --locked --no-dev --no-install-project
 COPY src ./src
 RUN uv sync --locked --no-dev --no-editable
+COPY migrations ./migrations
+COPY policies ./policies
 USER 10001
 CMD ["/app/.venv/bin/uvicorn", "secure_rag.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

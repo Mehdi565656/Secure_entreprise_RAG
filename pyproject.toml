@@ -9,8 +9,9 @@ dependencies = [
     "httpx2>=2.18",
     "numpy>=2.5.5",
     "onnxruntime>=1.32.0",
-    "psycopg[binary]>=3.3",
+    "psycopg[binary,pool]>=3.3",
     "pydantic-settings>=2.16",
+    "pyjwt[crypto]>=2.15.1",
     "tokenizers>=1.0.1",
     "uvicorn>=0.58",
 ]

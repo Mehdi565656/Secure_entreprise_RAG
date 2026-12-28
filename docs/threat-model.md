@@ -2,7 +2,7 @@
 
 Expands section 2 of `SECURE_RAG_PLAN.md`. S and F numbers refer to that file.
 
-**Status at M0:** almost every control below is planned, not built. The "Milestone" column shows when each one arrives. Do not read this document as a description of current protection.
+**Status at M3:** the controls for T1, T2 and T8, and the identical "not found" response of T7, are built and tested. The others are planned, not built. The "Milestone" column shows when each one arrives.
 
 ## What we protect
 

@@ -1,0 +1,49 @@
+# Who may read a document (plan section 4.3).
+# model.json is generated from this file: see README.md. A test checks that they match.
+#
+# A document's sensitivity decides which of its open_to_* and granted tuples exist
+# (src/secure_rag/auth/policy.py). Nothing here grants access by itself.
+model
+  schema 1.1
+
+type user
+
+# Everyone has exactly one of these. Executives, managers and admins are employees.
+type tenant
+  relations
+    define employee: [user]
+    define contractor: [user]
+    define auditor: [user]
+
+type department
+  relations
+    define member: [user]
+    define manager: [user]
+
+type project
+  relations
+    define member: [user]
+
+type group
+  relations
+    define member: [user]
+
+type document
+  relations
+    define tenant: [tenant]
+    define project: [project]
+    define open_to_tenant: [tenant]
+    define open_to_department: [department]
+    define open_to_managers: [department]
+    define open_to_project: [project]
+    define granted: [user, group#member]
+
+    define open_to_employee: employee from open_to_tenant or member from open_to_department or manager from open_to_managers or member from open_to_project or granted
+    # A grant never takes a contractor outside their projects.
+    define granted_on_project: granted and member from project
+    define open_to_contractor: member from open_to_project or granted_on_project
+
+    # Both branches require the document's own tenant, so no tuple can cross tenants.
+    define employee_can_read: open_to_employee and employee from tenant
+    define contractor_can_read: open_to_contractor and contractor from tenant
+    define can_read: employee_can_read or contractor_can_read

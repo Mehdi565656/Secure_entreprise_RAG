@@ -4,8 +4,11 @@ from contextlib import asynccontextmanager
 
 import httpx2
 import psycopg
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import JSONResponse
 
+from secure_rag.api.routes import router
+from secure_rag.auth.openfga import PermissionsUnavailable
 from secure_rag.config import get_settings
 
 logger = logging.getLogger(__name__)
@@ -20,6 +23,16 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 # The built-in API docs load scripts from a CDN, which S18 forbids.
 app = FastAPI(title="secure-rag", lifespan=lifespan, openapi_url=None)
+app.include_router(router)
+
+
+@app.exception_handler(PermissionsUnavailable)
+@app.exception_handler(psycopg.Error)
+@app.exception_handler(httpx2.HTTPError)
+def unavailable(_: Request, error: Exception) -> JSONResponse:
+    """A failed service ends the request with no documents (S2) and no details."""
+    logger.error("request failed: %s", type(error).__name__)
+    return JSONResponse({"detail": "Service unavailable"}, 503)
 
 
 def check_postgres() -> None:

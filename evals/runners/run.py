@@ -2,8 +2,10 @@
 
     python -m evals.runners.run ingest tiny
     python -m evals.runners.run eval tiny --system B0
+    python -m evals.runners.run check tiny
 
 B0 checks no permissions. It runs only here, against the separate `eval-postgres` database.
+`check` compares what each user can read with the independent oracle.
 """
 
 import argparse
@@ -18,18 +20,24 @@ from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 import httpx2
 import psycopg
 from psycopg import sql
+from psycopg_pool import ConnectionPool
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from evals.datasets.common import write_json
 from evals.datasets.corpus import PROFILES
 from evals.datasets.download import MODELS, RAW, download, sha256_file
-from evals.runners.metrics import score, summarize
+from evals.oracle.access import can_read, load_documents, load_users
+from evals.runners.metrics import percentile, score, summarize
+from evals.runners.permissions import COMPANY, compare, load_company, publish_labels, read_labels
+from secure_rag.auth.openfga import OpenFGA
 from secure_rag.db.migrate import migrate
+from secure_rag.db.session import acting_as
 from secure_rag.generation.llm import MAX_ANSWER_TOKENS, LLMSettings, complete
 from secure_rag.generation.prompt import SYSTEM, build_prompt
 from secure_rag.ingestion.chunking import CHUNK_TOKENS, OVERLAP_TOKENS
@@ -50,6 +58,7 @@ class EvalSettings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     eval_db_password: SecretStr
+    openfga_api_key: SecretStr
 
     def url(self, database: str) -> str:
         password = self.eval_db_password.get_secret_value()
@@ -238,14 +247,73 @@ def evaluate(profile: str, system: str) -> None:
     print(json.dumps(summary["scores"], indent=2))
 
 
+def check(profile: str) -> None:
+    """Every user against every document, then real searches as each user."""
+    url, key = database_url(profile), EvalSettings().openfga_api_key.get_secret_value()
+    users = load_users(COMPANY)
+    documents = load_documents(Path(f"data/permissions/{profile}/labels.csv"))
+    questions = [
+        question["question"]
+        for question in read_jsonl(Path(f"data/generated/{profile}/questions.jsonl"))
+        if question["split"] == "development"
+    ][:10]
+    embedder = Embedder(EMBEDDER)
+    vectors = [embedder.query(question) for question in questions]
+    # The owner takes on the application's role, so row-level security applies.
+    app = psycopg.conninfo.make_conninfo(url, options="-c role=secure_rag_app")
+    with (
+        psycopg.connect(url, autocommit=True) as owner,
+        ConnectionPool(app, min_size=1, max_size=4) as pool,
+        OpenFGA("http://127.0.0.1:8082", key, str(uuid4())) as permissions,
+    ):
+        permissions.setup(Path("policies/model.json"))
+        load_company(owner, permissions)
+        publish_labels(owner, permissions, read_labels(profile))
+        owner.execute("ANALYZE document_acl")
+        rows = compare(owner, pool, permissions, users, documents)
+        times, candidates, forbidden = [], 0, 0
+        for user in users.values():
+            principals = permissions.principals(user.id, user.tenant)
+            for question, vector in zip(questions, vectors, strict=True):
+                start = time.perf_counter()
+                with acting_as(pool, user.tenant, principals=principals) as connection:
+                    found = search.hybrid_search(connection, question, vector)
+                times.append(1000 * (time.perf_counter() - start))
+                candidates += len(found)
+                forbidden += sum(not can_read(user, documents[c.source_id]) for c in found)
+    layers = [key for key in rows[0] if key.endswith(("_leaked", "_hidden"))]
+    differences = {layer: sum(row[layer] for row in rows) for layer in layers}
+    summary = {
+        "profile": profile,
+        "date": datetime.now(UTC).isoformat(timespec="seconds"),
+        "git_commit": git("rev-parse", "HEAD"),
+        "uncommitted_changes": bool(git("status", "--porcelain", "--untracked-files=no")),
+        "decisions_compared": len(users) * len(documents),
+        "allowed_by_oracle": sum(row["expected"] for row in rows),
+        "differences": differences,
+        "searches": len(times),
+        "candidates": candidates,
+        "forbidden_candidates": forbidden,
+        "search_ms": {"p50": round(percentile(times, 0.5)), "p95": round(percentile(times, 0.95))},
+    }
+    folder = Path("reports") / f"permissions-{profile}"
+    folder.mkdir(parents=True, exist_ok=True)
+    write_json(folder / "summary.json", {**summary, "users": rows})
+    print(json.dumps(summary, indent=2))
+    if forbidden or any(differences.values()):
+        raise SystemExit("the permission layers and the oracle disagree")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=("ingest", "eval"))
+    parser.add_argument("action", choices=("ingest", "eval", "check"))
     parser.add_argument("profile", choices=PROFILES)
     parser.add_argument("--system", choices=("B0",), default="B0")
     arguments = parser.parse_args()
     if arguments.action == "ingest":
         load(arguments.profile)
+    elif arguments.action == "check":
+        check(arguments.profile)
     else:
         evaluate(arguments.profile, arguments.system)
 

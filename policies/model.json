@@ -1,0 +1,354 @@
+{
+  "schema_version": "1.1",
+  "type_definitions": [
+    {
+      "type": "user"
+    },
+    {
+      "metadata": {
+        "relations": {
+          "auditor": {
+            "directly_related_user_types": [
+              {
+                "type": "user"
+              }
+            ]
+          },
+          "contractor": {
+            "directly_related_user_types": [
+              {
+                "type": "user"
+              }
+            ]
+          },
+          "employee": {
+            "directly_related_user_types": [
+              {
+                "type": "user"
+              }
+            ]
+          }
+        }
+      },
+      "relations": {
+        "auditor": {
+          "this": {}
+        },
+        "contractor": {
+          "this": {}
+        },
+        "employee": {
+          "this": {}
+        }
+      },
+      "type": "tenant"
+    },
+    {
+      "metadata": {
+        "relations": {
+          "manager": {
+            "directly_related_user_types": [
+              {
+                "type": "user"
+              }
+            ]
+          },
+          "member": {
+            "directly_related_user_types": [
+              {
+                "type": "user"
+              }
+            ]
+          }
+        }
+      },
+      "relations": {
+        "manager": {
+          "this": {}
+        },
+        "member": {
+          "this": {}
+        }
+      },
+      "type": "department"
+    },
+    {
+      "metadata": {
+        "relations": {
+          "member": {
+            "directly_related_user_types": [
+              {
+                "type": "user"
+              }
+            ]
+          }
+        }
+      },
+      "relations": {
+        "member": {
+          "this": {}
+        }
+      },
+      "type": "project"
+    },
+    {
+      "metadata": {
+        "relations": {
+          "member": {
+            "directly_related_user_types": [
+              {
+                "type": "user"
+              }
+            ]
+          }
+        }
+      },
+      "relations": {
+        "member": {
+          "this": {}
+        }
+      },
+      "type": "group"
+    },
+    {
+      "metadata": {
+        "relations": {
+          "can_read": {},
+          "contractor_can_read": {},
+          "employee_can_read": {},
+          "granted": {
+            "directly_related_user_types": [
+              {
+                "type": "user"
+              },
+              {
+                "relation": "member",
+                "type": "group"
+              }
+            ]
+          },
+          "granted_on_project": {},
+          "open_to_contractor": {},
+          "open_to_department": {
+            "directly_related_user_types": [
+              {
+                "type": "department"
+              }
+            ]
+          },
+          "open_to_employee": {},
+          "open_to_managers": {
+            "directly_related_user_types": [
+              {
+                "type": "department"
+              }
+            ]
+          },
+          "open_to_project": {
+            "directly_related_user_types": [
+              {
+                "type": "project"
+              }
+            ]
+          },
+          "open_to_tenant": {
+            "directly_related_user_types": [
+              {
+                "type": "tenant"
+              }
+            ]
+          },
+          "project": {
+            "directly_related_user_types": [
+              {
+                "type": "project"
+              }
+            ]
+          },
+          "tenant": {
+            "directly_related_user_types": [
+              {
+                "type": "tenant"
+              }
+            ]
+          }
+        }
+      },
+      "relations": {
+        "can_read": {
+          "union": {
+            "child": [
+              {
+                "computedUserset": {
+                  "relation": "employee_can_read"
+                }
+              },
+              {
+                "computedUserset": {
+                  "relation": "contractor_can_read"
+                }
+              }
+            ]
+          }
+        },
+        "contractor_can_read": {
+          "intersection": {
+            "child": [
+              {
+                "computedUserset": {
+                  "relation": "open_to_contractor"
+                }
+              },
+              {
+                "tupleToUserset": {
+                  "computedUserset": {
+                    "relation": "contractor"
+                  },
+                  "tupleset": {
+                    "relation": "tenant"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "employee_can_read": {
+          "intersection": {
+            "child": [
+              {
+                "computedUserset": {
+                  "relation": "open_to_employee"
+                }
+              },
+              {
+                "tupleToUserset": {
+                  "computedUserset": {
+                    "relation": "employee"
+                  },
+                  "tupleset": {
+                    "relation": "tenant"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "granted": {
+          "this": {}
+        },
+        "granted_on_project": {
+          "intersection": {
+            "child": [
+              {
+                "computedUserset": {
+                  "relation": "granted"
+                }
+              },
+              {
+                "tupleToUserset": {
+                  "computedUserset": {
+                    "relation": "member"
+                  },
+                  "tupleset": {
+                    "relation": "project"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "open_to_contractor": {
+          "union": {
+            "child": [
+              {
+                "tupleToUserset": {
+                  "computedUserset": {
+                    "relation": "member"
+                  },
+                  "tupleset": {
+                    "relation": "open_to_project"
+                  }
+                }
+              },
+              {
+                "computedUserset": {
+                  "relation": "granted_on_project"
+                }
+              }
+            ]
+          }
+        },
+        "open_to_department": {
+          "this": {}
+        },
+        "open_to_employee": {
+          "union": {
+            "child": [
+              {
+                "tupleToUserset": {
+                  "computedUserset": {
+                    "relation": "employee"
+                  },
+                  "tupleset": {
+                    "relation": "open_to_tenant"
+                  }
+                }
+              },
+              {
+                "tupleToUserset": {
+                  "computedUserset": {
+                    "relation": "member"
+                  },
+                  "tupleset": {
+                    "relation": "open_to_department"
+                  }
+                }
+              },
+              {
+                "tupleToUserset": {
+                  "computedUserset": {
+                    "relation": "manager"
+                  },
+                  "tupleset": {
+                    "relation": "open_to_managers"
+                  }
+                }
+              },
+              {
+                "tupleToUserset": {
+                  "computedUserset": {
+                    "relation": "member"
+                  },
+                  "tupleset": {
+                    "relation": "open_to_project"
+                  }
+                }
+              },
+              {
+                "computedUserset": {
+                  "relation": "granted"
+                }
+              }
+            ]
+          }
+        },
+        "open_to_managers": {
+          "this": {}
+        },
+        "open_to_project": {
+          "this": {}
+        },
+        "open_to_tenant": {
+          "this": {}
+        },
+        "project": {
+          "this": {}
+        },
+        "tenant": {
+          "this": {}
+        }
+      },
+      "type": "document"
+    }
+  ]
+}

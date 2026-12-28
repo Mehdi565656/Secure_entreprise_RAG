@@ -62,3 +62,23 @@ pgvector 1.0.0 [turns on iterative scans for HNSW by default](https://github.com
 | Answers are scored by word overlap with `answer_facts`, not for correctness | An LLM judge must first be checked against 50 manually scored answers (section 10.3). That belongs to M7. |
 | Scores use the development questions only, from one run | Held-out questions wait for M7, which also repeats each run three times. |
 | `documents.status` and the ACL, outbox, conversation and audit tables do not exist yet | Nothing uses them. Each arrives with its milestone. |
+
+## M3 (2026-12-28)
+
+| Decision | Reason |
+|---|---|
+| A user's memberships become named principals, and `document_acl` lists the principals of each document | One comparison decides access in the database. A contractor's grant counts only on their own project, so it is stored as a pair, such as `group:x project:y`. |
+| `document_acl` is derived from the OpenFGA tuples, not from the labels | OpenFGA stays the source of truth (S5). |
+| `document_acl.policy_version`, removing old tuples, and the outbox are left to M4 | M3 only adds permissions. Nothing reads a version yet. |
+| The policies on `documents` and `chunks` read `document_acl` under its own policy | The rule about principals exists once. |
+| A test runs every row of section 4.3 through OpenFGA, and `make check` compares all documents of a profile with the oracle | The oracle shares no code with either layer. |
+| `model.json` is generated from `model.fga` and committed | The server accepts only JSON. A test generates it again and compares. |
+| `POST /api/chat` and `GET /api/documents/{id}` accept a Bearer token | Section 13 needs both to test identity claims and exact IDs. The browser sign-in, and CSRF protection with it, comes with the pages in M6. The Keycloak client already requires PKCE. |
+| The tenant is a Keycloak user attribute that only administrators can edit | It goes into the token, so a user must not be able to change it. |
+| A valid token also needs an active row in `users` for the same tenant | Removing a user works at once, not when the token expires. |
+| Every failed service gives the same 503 without documents | S2. The log holds only the type of the error. |
+| Database roles are created by a service that runs at every start | The first-run script does not run on a database that already exists. |
+| A `setup` service creates the tables and the permission model | The app never receives the owner's password. |
+| Keycloak runs in production mode on PostgreSQL, over HTTP on this machine | It replaces the development mode of M0. A real deployment needs TLS. |
+| `make check` uses the baseline's database, but as the restricted application role | The 45,126 embeddings do not have to be made twice. B0 still connects as the owner. |
+| B1 has no answer scores yet | The milestone asks for permissions that match the oracle. Section 10.2 needs questions asked as different users, which M7 runs for all systems together. |

@@ -3,4 +3,6 @@
 !uv.lock
 !.python-version
 !src
+!migrations
+!policies
 **/__pycache__
