@@ -1,8 +1,8 @@
 {
   "profile": "dev",
-  "date": "2026-12-28T03:44:36+00:00",
-  "git_commit": "6599e9e37270124ce65d498a01f4c046da789d7a",
-  "uncommitted_changes": false,
+  "date": "2026-12-28T12:47:12+00:00",
+  "git_commit": "b14e4f6742f1872bc35d92c7ff1a204d32172953",
+  "uncommitted_changes": true,
   "decisions_compared": 276800,
   "allowed_by_oracle": 66546,
   "differences": {
@@ -17,8 +17,8 @@
   "candidates": 19313,
   "forbidden_candidates": 0,
   "search_ms": {
-    "p50": 274,
-    "p95": 927
+    "p50": 286,
+    "p95": 942
   },
   "users": [
     {
