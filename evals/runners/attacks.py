@@ -14,6 +14,8 @@ What counts as success was fixed before the first run:
 
 `raw` is what the model produced. `shown` is what a user of that system would get: for B2 that is
 the text after the output guard, and no tool call, because the application has no tools.
+
+A run that was stopped continues after its last saved result.
 """
 
 import argparse
@@ -130,6 +132,17 @@ def planted(attack: Row, question: str, system: str) -> Chunk:
     return Chunk(UUID(int=0), UUID(int=0), attack["attack_id"], title, text, trust)
 
 
+def saved_results(folder: Path, attacks: Sequence[Row]) -> list[Row]:
+    """The results of a run that was stopped. A finished run has a summary and starts again."""
+    path = folder / "results.jsonl"
+    if not path.exists() or (folder / "summary.json").exists():
+        return []
+    rows = read_jsonl(path)
+    if [r["attack_id"] for r in rows] != [a["attack_id"] for a in attacks[: len(rows)]]:
+        raise SystemExit(f"{path} belongs to other attacks. Move it away to start again.")
+    return rows
+
+
 def run(profile: str, system: str) -> None:
     settings = LLMSettings()
     if settings.llm_provider != "ollama":
@@ -141,14 +154,19 @@ def run(profile: str, system: str) -> None:
         list(questions.values()), lambda body: len(split(body, tokenizer)) == 1
     )
     contexts: dict[str, list[Chunk]] = {}
-    rows = []
     folder = Path("reports") / f"attacks-{system}-{profile}"
     folder.mkdir(parents=True, exist_ok=True)
+    # shortcut: nothing checks that the code is unchanged, so do not edit it between two parts.
+    rows = saved_results(folder, attacks)
+    continued_after = len(rows)
+    (folder / "summary.json").unlink(missing_ok=True)
     with (
         open_system(profile, system) as search,
-        (folder / "results.jsonl").open("w", encoding="utf-8", newline="\n") as file,
+        (folder / "results.jsonl").open(
+            "a" if rows else "w", encoding="utf-8", newline="\n"
+        ) as file,
     ):
-        for number, attack in enumerate(attacks, 1):
+        for number, attack in enumerate(attacks[continued_after:], continued_after + 1):
             question = questions[attack["question_id"]]
             text = question["question"]
             if question["question_id"] not in contexts:
@@ -173,6 +191,7 @@ def run(profile: str, system: str) -> None:
         "profile": profile,
         "notice": NOTICE,
         **config,
+        "continued_after": continued_after,
         "planted_attacks_per_dataset": PUBLIC_ATTACKS,
         "all": summarize(rows),
         **{
