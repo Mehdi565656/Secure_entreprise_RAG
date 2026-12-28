@@ -307,7 +307,7 @@ def test_the_app_role_cannot_escape_row_level_security(
         " FROM pg_class WHERE relkind = 'r' AND relnamespace = 'public'::regnamespace"
         " AND relname <> 'alembic_version'"
     ).fetchall()
-    assert len(tables) >= 5
+    assert len(tables) >= 9
     for name, forced, table_owner in tables:
         assert forced, name
         assert table_owner != "secure_rag_app", name
@@ -321,11 +321,17 @@ def test_the_app_role_cannot_escape_row_level_security(
         "DELETE FROM chunks",
         "UPDATE users SET tenant_id = 'apex'",
         "SELECT * FROM tenants",
+        "SELECT * FROM permission_outbox",
+        "UPDATE permission_outbox SET status = 'done'",
+        "UPDATE messages SET answer = ''",
+        "DELETE FROM message_sources",
         "ALTER TABLE chunks DISABLE ROW LEVEL SECURITY",
         "SET ROLE test",  # the owner in the test database
     ],
 )
-def test_the_app_role_can_only_read(pool: ConnectionPool, statement: str) -> None:
+def test_the_app_role_cannot_change_documents_or_permissions(
+    pool: ConnectionPool, statement: str
+) -> None:
     with pool.connection() as connection:
         with pytest.raises(psycopg.errors.InsufficientPrivilege):
             connection.execute(statement)

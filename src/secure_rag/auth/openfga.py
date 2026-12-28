@@ -2,7 +2,7 @@
 
 import json
 import socket
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from itertools import batched
 from pathlib import Path
 from typing import Any, Self
@@ -98,34 +98,51 @@ class OpenFGA:
 
     def principals(self, user: str, tenant: str) -> set[str]:
         """What the user belongs to right now, as `document_acl` principals."""
-        memberships = []
-        for kind in ("tenant", "department", "project", "group"):
-            key = {"user": f"user:{user}", "object": f"{kind}:"}
-            body: dict[str, Any] = {"tuple_key": key, "page_size": 100, **CONSISTENT}
-            while True:
-                page = self._call("read", body, pinned=False)
-                memberships += [
-                    Tuple(t["key"]["user"], t["key"]["relation"], t["key"]["object"])
-                    for t in page["tuples"]
-                ]
-                if not page.get("continuation_token"):
-                    break
-                body["continuation_token"] = page["continuation_token"]
+        memberships = [
+            membership
+            for kind in ("tenant", "department", "project", "group")
+            for membership in self._read(user=f"user:{user}", object=f"{kind}:")
+        ]
         return user_principals(user, tenant, memberships)
+
+    def tuples_of(self, document: str) -> list[Tuple]:
+        """Everything OpenFGA holds about one document."""
+        return list(self._read(object=f"document:{document}"))
+
+    def belongs(self, holder: str, tenant: str) -> bool:
+        """Whether `user:<id>` or `group:<id>` can hold a grant in this tenant."""
+        if holder.startswith("group:"):
+            return any(self._read(user=f"tenant:{tenant}", relation="tenant", object=holder))
+        found = self._read(user=holder, object=f"tenant:{tenant}")
+        return any(t.relation in ("employee", "contractor") for t in found)
+
+    def _read(self, **key: str) -> Iterator[Tuple]:
+        body: dict[str, Any] = {"tuple_key": key, "page_size": 100, **CONSISTENT}
+        while True:
+            page = self._call("read", body, pinned=False)
+            for found in page["tuples"]:
+                yield Tuple(*(found["key"][field] for field in Tuple._fields))
+            if not page.get("continuation_token"):
+                return
+            body["continuation_token"] = page["continuation_token"]
 
     def readable(self, user: str, documents: Iterable[str]) -> set[str]:
         """The documents the user may read right now. Anything but a clear yes is a no."""
         allowed: set[str] = set()
         for batch in batched(sorted(set(documents)), CHECKS_PER_BATCH, strict=False):
-            allowed |= self._check(user, batch)
+            allowed |= self._check(user, "can_read", batch)
         return allowed
 
-    def _check(self, user: str, documents: Sequence[str]) -> set[str]:
+    def can_share(self, user: str, document: str) -> bool:
+        """Whether the user may change who this document is granted to."""
+        return bool(self._check(user, "can_share", [document]))
+
+    def _check(self, user: str, relation: str, documents: Sequence[str]) -> set[str]:
         checks = [
             {
                 "tuple_key": {
                     "user": f"user:{user}",
-                    "relation": "can_read",
+                    "relation": relation,
                     "object": f"document:{document}",
                 },
                 "correlation_id": str(number),

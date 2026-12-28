@@ -19,6 +19,8 @@ type department
   relations
     define member: [user]
     define manager: [user]
+    # May change who a document of this department is granted to. Gives no reading access.
+    define admin: [user]
 
 type project
   relations
@@ -26,11 +28,13 @@ type project
 
 type group
   relations
+    define tenant: [tenant]
     define member: [user]
 
 type document
   relations
     define tenant: [tenant]
+    define owner: [department]
     define project: [project]
     define open_to_tenant: [tenant]
     define open_to_department: [department]
@@ -47,3 +51,4 @@ type document
     define employee_can_read: open_to_employee and employee from tenant
     define contractor_can_read: open_to_contractor and contractor from tenant
     define can_read: employee_can_read or contractor_can_read
+    define can_share: admin from owner and employee from tenant

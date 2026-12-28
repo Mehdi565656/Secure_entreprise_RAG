@@ -2,7 +2,7 @@
 
 An assistant that answers questions over internal documents, where permissions are enforced in code and in the database, never by the language model. It is measured against a plain RAG baseline.
 
-**Status:** M3 (identity and permissions). The API checks who is asking and what they may read before any text reaches a model. There is no sign-in or chat page yet (M6), and the running app holds no documents until uploads arrive (M5). The plain system without security, called B0, exists only for comparison.
+**Status:** M4 (revocation and history). The API checks who is asking and what they may read before any text reaches a model. Department admins can grant and revoke access, and an earlier answer is reused only while every document behind it may still be read. There is no sign-in or chat page yet (M6), and the running app holds no documents until uploads arrive (M5). The plain system without security, called B0, exists only for comparison.
 
 ## Run it
 
@@ -46,6 +46,19 @@ The rules are in `policies/model.fga`. After changing them, write `policies/mode
 ```bash
 docker run --rm -v "$PWD/policies:/p:ro" openfga/cli:v0.9.0 model transform --file /p/model.fga --input-format fga | python -m json.tool --indent 2 > policies/model.json
 ```
+
+## Grant and revoke access
+
+A department admin sends these requests with their access token. `principal_id` is `user:<id>` or `group:<id>`.
+
+| Request | Effect |
+|---|---|
+| `POST /api/documents/{id}/grants` with `{"principal_id": "user:..."}` | Grants access. Search finds the document about a second later. |
+| `DELETE /api/documents/{id}/grants/{principal_id}` | Revokes that grant, from the next request on. Access through another grant, a group or a role remains. |
+
+Only `confidential` and `restricted` documents accept grants, and admins cannot grant access to themselves. The `permission-worker` service copies each change from OpenFGA to PostgreSQL. If it stops, new grants wait, but revocations still work.
+
+`POST /api/chat` returns a `conversation_id`. Send it with the next question to continue the conversation.
 
 ## Documents
 

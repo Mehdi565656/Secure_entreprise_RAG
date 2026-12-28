@@ -2,7 +2,6 @@
 
 import csv
 import json
-from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -27,7 +26,10 @@ def load_company(connection: psycopg.Connection, permissions: OpenFGA) -> None:
             "INSERT INTO tenants VALUES (%s, %s) ON CONFLICT DO NOTHING",
             (tenant["id"], tenant["name"]),
         )
-    memberships: list[Tuple] = []
+    memberships = [
+        Tuple(f"tenant:{group['tenant']}", "tenant", f"group:{group['id']}")
+        for group in company["groups"]
+    ]
     for user in company["users"]:
         connection.execute(
             "INSERT INTO users VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING",
@@ -49,10 +51,10 @@ def publish_labels(
             "SELECT tenant_id, source_id, id FROM documents"
         )
     }
-    documents: dict[str, dict[str, list[Tuple]]] = defaultdict(dict)
+    documents: dict[str, list[Tuple]] = {}
     for row in labels:
         document = ids[row["tenant"], row["doc_id"]]
-        documents[row["tenant"]][document] = document_tuples(
+        documents[document] = document_tuples(
             document,
             row["tenant"],
             row["owner_department"],
@@ -60,8 +62,7 @@ def publish_labels(
             row["sensitivity"],
             row["grants"].split(),
         )
-    for tenant, published in documents.items():
-        publish(connection, permissions, tenant, published)
+    publish(connection, permissions, documents)
 
 
 def read_labels(profile: str) -> list[dict[str, Any]]:

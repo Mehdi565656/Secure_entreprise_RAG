@@ -2,7 +2,7 @@
 
 `SECURE_RAG_PLAN.md` is the specification. Read all of it before writing code.
 
-Current milestone: **M3 built, waiting for review.** Do not start M4 without approval.
+Current milestone: **M4 built, waiting for review.** Do not start M5 without approval.
 
 ## Rules
 

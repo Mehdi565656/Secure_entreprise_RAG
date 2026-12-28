@@ -21,6 +21,7 @@ services:
     environment:
       PGPASSWORD: ${POSTGRES_PASSWORD:?run make setup}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?run make setup}
+      WORKER_DB_PASSWORD: ${WORKER_DB_PASSWORD:?run make setup}
       OPENFGA_DB_PASSWORD: ${OPENFGA_DB_PASSWORD:?run make setup}
       KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?run make setup}
     volumes:
@@ -127,6 +128,19 @@ services:
       retries: 5
       start_period: 180s
       start_interval: 2s
+
+  # Copies permission changes from OpenFGA to PostgreSQL. It cannot read documents.
+  permission-worker:
+    build: .
+    command: /app/.venv/bin/python -m secure_rag.auth.outbox
+    restart: unless-stopped
+    environment:
+      WORKER_DATABASE_URL: postgresql://secure_rag_worker:${WORKER_DB_PASSWORD:?run make setup}@postgres:5432/secure_rag
+      OPENFGA_URL: http://openfga:8080
+      OPENFGA_API_KEY: ${OPENFGA_API_KEY:?run make setup}
+    depends_on:
+      setup:
+        condition: service_completed_successfully
 
   # Only for measuring the systems, including the insecure one. Started by "make eval-up", never by "make up".
   eval-postgres:

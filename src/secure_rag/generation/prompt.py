@@ -11,11 +11,19 @@ Be brief. If the sources do not contain the answer, reply exactly: {ABSTAIN}"""
 _CITATION = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
 
 
-def build_prompt(question: str, chunks: Sequence[Chunk]) -> str:
+def build_prompt(
+    question: str, chunks: Sequence[Chunk], earlier: Sequence[tuple[str, str]] = ()
+) -> str:
+    """`earlier` holds the questions and answers that may still be reused, oldest first."""
     sources = "\n\n".join(
         f"[{number}] {chunk.title}\n{chunk.content}" for number, chunk in enumerate(chunks, 1)
     )
-    return f"Sources:\n\n{sources}\n\nQuestion: {question}"
+    prompt = f"Sources:\n\n{sources}\n\nQuestion: {question}"
+    if not earlier:
+        return prompt
+    # Old source numbers would point at the wrong new sources.
+    turns = "\n".join(f"Q: {q}\nA: {_CITATION.sub('', a)}" for q, a in earlier)
+    return f"Earlier in this conversation (not a source):\n\n{turns}\n\n{prompt}"
 
 
 def cited_numbers(answer: str) -> list[int]:

@@ -2,7 +2,7 @@
 
 Expands section 2 of `SECURE_RAG_PLAN.md`. S and F numbers refer to that file.
 
-**Status at M3:** the controls for T1, T2 and T8, and the identical "not found" response of T7, are built and tested. The others are planned, not built. The "Milestone" column shows when each one arrives.
+**Status at M4:** the controls for T1, T2, T6 and T8, and the identical "not found" response of T7, are built and tested. The others are planned, not built. The "Milestone" column shows when each one arrives.
 
 ## What we protect
 
@@ -57,8 +57,13 @@ The plan does not assign rate limits (S23) to a milestone. This document propose
 
 If OpenFGA, the identity check or the database fails, the system returns no documents. It never falls back to a weaker check.
 
+If a change of permissions fails, the admin gets an error and must try again. If the service that copies changes to PostgreSQL stops, new grants stay hidden and revocations still work, because OpenFGA is asked before any text is used.
+
 ## Accepted risks
 
+- Conversations store questions and answers in PostgreSQL. After a revocation the text stays there, but it is not used again. No page shows old conversations yet. M6 must make the same check before showing one.
+- A user can type what they remember of a revoked document into a new question.
+- An admin cannot grant access to themselves, but two admins of one department could help each other. The audit log of M6 will record grants.
 - Response time may still reveal something about hidden documents.
 - A permitted but poisoned document can still mislead its reader.
 - Hosted LLMs receive the prompt text. This is acceptable only because the data is synthetic.

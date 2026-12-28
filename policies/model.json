@@ -46,6 +46,13 @@
     {
       "metadata": {
         "relations": {
+          "admin": {
+            "directly_related_user_types": [
+              {
+                "type": "user"
+              }
+            ]
+          },
           "manager": {
             "directly_related_user_types": [
               {
@@ -63,6 +70,9 @@
         }
       },
       "relations": {
+        "admin": {
+          "this": {}
+        },
         "manager": {
           "this": {}
         },
@@ -100,11 +110,21 @@
                 "type": "user"
               }
             ]
+          },
+          "tenant": {
+            "directly_related_user_types": [
+              {
+                "type": "tenant"
+              }
+            ]
           }
         }
       },
       "relations": {
         "member": {
+          "this": {}
+        },
+        "tenant": {
           "this": {}
         }
       },
@@ -114,6 +134,7 @@
       "metadata": {
         "relations": {
           "can_read": {},
+          "can_share": {},
           "contractor_can_read": {},
           "employee_can_read": {},
           "granted": {
@@ -158,6 +179,13 @@
               }
             ]
           },
+          "owner": {
+            "directly_related_user_types": [
+              {
+                "type": "department"
+              }
+            ]
+          },
           "project": {
             "directly_related_user_types": [
               {
@@ -186,6 +214,32 @@
               {
                 "computedUserset": {
                   "relation": "contractor_can_read"
+                }
+              }
+            ]
+          }
+        },
+        "can_share": {
+          "intersection": {
+            "child": [
+              {
+                "tupleToUserset": {
+                  "computedUserset": {
+                    "relation": "admin"
+                  },
+                  "tupleset": {
+                    "relation": "owner"
+                  }
+                }
+              },
+              {
+                "tupleToUserset": {
+                  "computedUserset": {
+                    "relation": "employee"
+                  },
+                  "tupleset": {
+                    "relation": "tenant"
+                  }
                 }
               }
             ]
@@ -339,6 +393,9 @@
           "this": {}
         },
         "open_to_tenant": {
+          "this": {}
+        },
+        "owner": {
           "this": {}
         },
         "project": {

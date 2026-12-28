@@ -34,6 +34,8 @@ def user_tuples(
         ]
         if role == "manager":
             tuples.append(Tuple(who, "manager", f"department:{tenant}/{department}"))
+        if role == "department_admin":
+            tuples.append(Tuple(who, "admin", f"department:{tenant}/{department}"))
     else:
         return []
     tuples += [Tuple(who, "member", f"project:{project}") for project in projects]
@@ -52,7 +54,7 @@ def document_tuples(
     """One branch per row of section 4.3. `grants` holds `user:<id>` and `group:<id>`."""
     document = f"document:{document_id}"
     owner = f"department:{tenant}/{department}"
-    tuples = [Tuple(f"tenant:{tenant}", "tenant", document)]
+    tuples = [Tuple(f"tenant:{tenant}", "tenant", document), Tuple(owner, "owner", document)]
     if project:
         tuples.append(Tuple(f"project:{project}", "project", document))
     if sensitivity == "public_internal":
@@ -64,11 +66,18 @@ def document_tuples(
     if sensitivity == "confidential":
         tuples.append(Tuple(owner, "open_to_managers", document))
     if sensitivity in ("confidential", "restricted"):
-        tuples += [
-            Tuple(f"{grant}#member" if grant.startswith("group:") else grant, "granted", document)
-            for grant in grants
-        ]
+        tuples += [grant_tuple(document_id, grant) for grant in grants]
     return tuples
+
+
+def grant_tuple(document_id: str, grant: str) -> Tuple:
+    holder = f"{grant}#member" if grant.startswith("group:") else grant
+    return Tuple(holder, "granted", f"document:{document_id}")
+
+
+def accepts_grants(tuples: Iterable[Tuple]) -> bool:
+    """Section 4.3 has grants for `confidential` and `restricted` documents only."""
+    return {t.relation for t in tuples}.isdisjoint({"open_to_tenant", "open_to_department"})
 
 
 # A principal is a name that a document lists and a user holds. "x project:p" needs both x and

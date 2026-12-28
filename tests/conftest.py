@@ -29,6 +29,7 @@ def database() -> Iterator[str]:
         migrate(url)  # a second run must do nothing
         with psycopg.connect(url) as connection:
             connection.execute("ALTER ROLE secure_rag_app LOGIN PASSWORD 'app'")
+            connection.execute("ALTER ROLE secure_rag_worker LOGIN PASSWORD 'worker'")
         yield url
 
 
@@ -46,6 +47,14 @@ def pool(database: str) -> Iterator[ConnectionPool]:
     url = psycopg.conninfo.make_conninfo(database, user="secure_rag_app", password="app")
     with ConnectionPool(url, min_size=1, max_size=4, timeout=10) as connections:
         yield connections
+
+
+@pytest.fixture
+def worker(database: str) -> Iterator[psycopg.Connection]:
+    """The connection of the service that copies permissions."""
+    url = psycopg.conninfo.make_conninfo(database, user="secure_rag_worker", password="worker")
+    with psycopg.connect(url, autocommit=True) as connection:
+        yield connection
 
 
 @pytest.fixture(scope="session")

@@ -11,9 +11,13 @@ from secure_rag.auth.tokens import Claims
 
 @contextmanager
 def acting_as(
-    pool: ConnectionPool, tenant: str, subject: str = "", principals: Iterable[str] = ()
+    pool: ConnectionPool,
+    tenant: str,
+    subject: str = "",
+    principals: Iterable[str] = (),
+    user: str = "",
 ) -> Iterator[psycopg.Connection]:
-    """One transaction that sees only what these principals may see.
+    """One transaction that sees only what these principals may see, and this user's conversations.
 
     The third argument of set_config makes each value end with the transaction, so the next user of
     the pooled connection starts with nothing (S4).
@@ -21,8 +25,9 @@ def acting_as(
     with pool.connection() as connection, connection.transaction():
         connection.execute(
             "SELECT set_config('app.tenant', %s, true), set_config('app.subject', %s, true),"
-            " set_config('app.principals', %s::text[]::text, true)",
-            (tenant, subject, sorted(principals)),
+            " set_config('app.principals', %s::text[]::text, true),"
+            " set_config('app.user', %s, true)",
+            (tenant, subject, sorted(principals), user),
         )
         yield connection
 

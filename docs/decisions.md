@@ -82,3 +82,22 @@ pgvector 1.0.0 [turns on iterative scans for HNSW by default](https://github.com
 | Keycloak runs in production mode on PostgreSQL, over HTTP on this machine | It replaces the development mode of M0. A real deployment needs TLS. |
 | `make check` uses the baseline's database, but as the restricted application role | The 45,126 embeddings do not have to be made twice. B0 still connects as the owner. |
 | B1 has no answer scores yet | The milestone asks for permissions that match the oracle. Section 10.2 needs questions asked as different users, which M7 runs for all systems together. |
+
+## M4 (2026-12-28)
+
+| Decision | Reason |
+|---|---|
+| OpenFGA is changed during the request, and the outbox row only says which document to copy again | OpenFGA is the source of truth (S5), so a revocation works from the moment it accepts it. The copy always reads the current state, so repeated or reordered rows do no harm. |
+| `permission_outbox` has `document_id` and `due_at` instead of `event` | There is only one kind of event. Each change writes one row before it, due after a minute, and one after it, due at once. The first covers a crash in between. |
+| A separate `permission-worker` service with its own database role writes `document_acl` | The application role still cannot change permissions in PostgreSQL. The worker cannot read documents. |
+| `document_acl` has no `policy_version` | Its use in the plan is the key of an answer cache (S20), and version 1 has no cache. |
+| Admin rights are an OpenFGA relation, `can_share`, and give no reading access | Section 4.3 lets only managers and grants open a confidential document. |
+| Admins cannot grant access to themselves or to a group they belong to | Otherwise managing a document would amount to reading it. |
+| Only `confidential` and `restricted` documents accept grants | The other two rows of section 4.3 have none. |
+| Someone who may not manage a document gets the same 404 as for a missing one | F7. |
+| Groups now name their tenant in OpenFGA | A grant to an unknown group, or to one of another tenant, can be refused. |
+| One row of `messages` holds a question and its answer | Section 7 drops whole turns, so the two are never needed apart. |
+| A turn records every document in its prompt, and those behind the earlier turns it was shown | An answer can use a source without citing it, or repeat an earlier answer. |
+| `message_sources` has no foreign key to `documents` | Deleting a document would delete the row, and the answer would look as if it had no source. |
+| The search uses only the newest question | Earlier turns help the model to understand it. Whether adding them to the search helps must be measured first. |
+| There is no endpoint that lists grants or shows old conversations | Section 9.5 has none. M6 builds the pages that need them. |

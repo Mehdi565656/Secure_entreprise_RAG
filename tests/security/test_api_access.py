@@ -1,7 +1,9 @@
 """The endpoints as a browser would use them, with stand-ins for the models only."""
 
+import json
 from collections.abc import Iterator, Sequence
 from types import SimpleNamespace
+from uuid import UUID
 
 import psycopg
 import pytest
@@ -31,13 +33,16 @@ class Api:
         self.client, self.prompts, self.scorer = client, prompts, scorer
 
     def get(self, path: str, user: str, tenant: str = "redwood") -> tuple[int, str]:
-        headers = {"Authorization": f"Bearer {token(sub=user, tenant=tenant)}"}
-        response = self.client.get(path, headers=headers)
-        return response.status_code, response.text
+        return self.send("GET", path, user, tenant=tenant)
 
     def chat(self, question: str, user: str, tenant: str = "redwood") -> tuple[int, str]:
+        return self.send("POST", "/api/chat", user, {"question": question}, tenant)
+
+    def send(
+        self, method: str, path: str, user: str, body: object = None, tenant: str = "redwood"
+    ) -> tuple[int, str]:
         headers = {"Authorization": f"Bearer {token(sub=user, tenant=tenant)}"}
-        response = self.client.post("/api/chat", json={"question": question}, headers=headers)
+        response = self.client.request(method, path, json=body, headers=headers)
         return response.status_code, response.text
 
 
@@ -103,12 +108,18 @@ def test_forbidden_missing_and_malformed_ids_look_identical(
 def test_hidden_documents_do_not_change_the_answer(
     api: Api, owner: psycopg.Connection, permissions: OpenFGA, caplog: pytest.LogCaptureFixture
 ) -> None:
-    before = api.chat("What is the secret?", "redwood-hr-1")
+    def ask() -> tuple[int, dict[str, object]]:
+        status, text = api.chat("What is the secret?", "redwood-hr-1")
+        answer = json.loads(text)
+        UUID(answer.pop("conversation_id"))  # new and random for each conversation
+        return status, answer
+
+    before = ask()
     hidden = document("restricted")
     add(owner, [hidden])
     publish(owner, permissions, [hidden])
-    assert api.chat("What is the secret?", "redwood-hr-1") == before
-    assert ABSTAIN in before[1] and routes.NOTICE in before[1]
+    assert ask() == before
+    assert before[1] == {"answer": ABSTAIN, "citations": [], "notice": routes.NOTICE}
     assert api.prompts == [] and api.scorer.seen == []
     assert hidden.id not in caplog.text
 
@@ -151,8 +162,10 @@ def test_every_endpoint_needs_a_token(api: Api, header: dict[str, str]) -> None:
     responses: Sequence[int] = [
         api.client.get("/api/documents/x", headers=header).status_code,
         api.client.post("/api/chat", json={"question": "hi"}, headers=header).status_code,
+        api.client.post("/api/documents/x/grants", json={}, headers=header).status_code,
+        api.client.delete("/api/documents/x/grants/y", headers=header).status_code,
     ]
-    assert responses == [401, 401]
+    assert responses == [401] * 4
 
 
 def test_a_failed_service_returns_no_documents_and_no_details(
