@@ -307,7 +307,7 @@ def test_the_app_role_cannot_escape_row_level_security(
         " FROM pg_class WHERE relkind = 'r' AND relnamespace = 'public'::regnamespace"
         " AND relname <> 'alembic_version'"
     ).fetchall()
-    assert len(tables) >= 9
+    assert len(tables) >= 10
     for name, forced, table_owner in tables:
         assert forced, name
         assert table_owner != "secure_rag_app", name

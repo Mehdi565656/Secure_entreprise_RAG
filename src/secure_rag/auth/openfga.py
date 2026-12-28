@@ -137,6 +137,9 @@ class OpenFGA:
         """Whether the user may change who this document is granted to."""
         return bool(self._check(user, "can_share", [document]))
 
+    def can_delete(self, user: str, document: str) -> bool:
+        return bool(self._check(user, "can_delete", [document]))
+
     def _check(self, user: str, relation: str, documents: Sequence[str]) -> set[str]:
         checks = [
             {

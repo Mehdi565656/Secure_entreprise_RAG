@@ -25,14 +25,14 @@ def complete(settings: LLMSettings, system: str, user: str) -> str:
     return _anthropic(settings, system, user)
 
 
-def _post(url: str, body: dict[str, Any], headers: dict[str, str]) -> Any:
+def post(url: str, body: dict[str, Any], headers: dict[str, str]) -> Any:
     response = httpx2.post(url, json=body, headers=headers, timeout=TIMEOUT_SECONDS)
     response.raise_for_status()
     return response.json()
 
 
-def _ollama(settings: LLMSettings, system: str, user: str) -> str:
-    body = {
+def ollama_body(settings: LLMSettings, system: str, user: str) -> dict[str, Any]:
+    return {
         "model": settings.llm_model,
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
         "stream": False,
@@ -45,7 +45,11 @@ def _ollama(settings: LLMSettings, system: str, user: str) -> str:
             "num_predict": MAX_ANSWER_TOKENS,
         },
     }
-    return str(_post(f"{settings.llm_url}/api/chat", body, {})["message"]["content"]).strip()
+
+
+def _ollama(settings: LLMSettings, system: str, user: str) -> str:
+    body = ollama_body(settings, system, user)
+    return str(post(f"{settings.llm_url}/api/chat", body, {})["message"]["content"]).strip()
 
 
 def _anthropic(settings: LLMSettings, system: str, user: str) -> str:
@@ -62,5 +66,5 @@ def _anthropic(settings: LLMSettings, system: str, user: str) -> str:
         "Authorization": f"Bearer {settings.anthropic_api_key.get_secret_value()}",
         "anthropic-version": "2026-10-21",
     }
-    blocks = _post(f"{settings.llm_url}/v1/messages", body, headers)["content"]
+    blocks = post(f"{settings.llm_url}/v1/messages", body, headers)["content"]
     return "".join(block["text"] for block in blocks if block["type"] == "text").strip()

@@ -7,9 +7,10 @@ from hypothesis import strategies as st
 from pydantic import SecretStr
 from tokenizers import Tokenizer, models, pre_tokenizers
 
+from evals.runners import baseline
 from evals.runners.metrics import percentile, score, summarize
 from secure_rag.generation import llm
-from secure_rag.generation.prompt import ABSTAIN, abstained, build_prompt, cited_numbers
+from secure_rag.generation.prompt import ABSTAIN, abstained, cited_numbers
 from secure_rag.ingestion.chunking import split
 from secure_rag.ingestion.store import MAX_TITLE, Document
 from secure_rag.retrieval import search
@@ -82,7 +83,7 @@ def test_abstaining_is_recognised() -> None:
 
 
 def test_sources_are_numbered_in_the_prompt() -> None:
-    prompt = build_prompt("Why?", [chunk("first"), chunk("second")])
+    prompt = baseline.build_prompt("Why?", [chunk("first"), chunk("second")])
     assert prompt.index("[1] Title\nfirst") < prompt.index("[2] Title\nsecond")
     assert prompt.endswith("Question: Why?")
 
@@ -155,7 +156,7 @@ def test_both_providers_send_the_prompt_and_return_the_text(
             "content": [{"type": "thinking", "thinking": "x"}, {"type": "text", "text": "hosted"}],
         }
 
-    monkeypatch.setattr(llm, "_post", post)
+    monkeypatch.setattr(llm, "post", post)
     assert llm.complete(settings("ollama"), "rules", "question") == "local"
     assert sent["url"] == "http://llm.invalid/api/chat"
     assert [m["content"] for m in sent["body"]["messages"]] == ["rules", "question"]

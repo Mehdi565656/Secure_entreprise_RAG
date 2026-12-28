@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, Field
 
+from secure_rag.api import limits
 from secure_rag.api.services import (
     SearchModels,
     User,
@@ -20,6 +21,7 @@ from secure_rag.auth.policy import accepts_grants, grant_tuple
 from secure_rag.db.session import acting_as
 from secure_rag.generation.llm import LLMSettings, complete
 from secure_rag.generation.prompt import ABSTAIN, SYSTEM, build_prompt, cited_numbers
+from secure_rag.guards.output import guard
 from secure_rag.retrieval.authorized import retrieve
 from secure_rag.retrieval.history import owns, recall, remember
 
@@ -79,7 +81,7 @@ def managed_document(document_id: str, user: CurrentUser, permissions: Permissio
 ManagedDocument = Annotated[str, Depends(managed_document)]
 
 
-@router.post("/chat")
+@router.post("/chat", dependencies=[Depends(limits.questions)])
 def chat(
     body: Question,
     user: CurrentUser,
@@ -112,7 +114,10 @@ def chat(
         # This answer can repeat an earlier one, so it also depends on the documents behind it.
         sources = sources.union(*(turn.sources for turn in earlier))
         turns = [(turn.question, turn.answer) for turn in earlier]
-        answer = complete(llm, SYSTEM, build_prompt(body.question, context, turns))
+        # Nothing is shown or saved before the whole answer has been checked (S19).
+        answer = guard(
+            complete(llm, SYSTEM, build_prompt(body.question, context, turns)), len(context)
+        )
     conversation = remember(
         pool, user.id, user.tenant, body.conversation_id, body.question, answer, sources
     )
@@ -121,8 +126,7 @@ def chat(
         answer=answer,
         citations=[
             Citation(number=n, document_id=context[n - 1].document_id, title=context[n - 1].title)
-            for n in cited_numbers(answer)
-            if 1 <= n <= len(context)
+            for n in cited_numbers(answer)  # the guard removed invented ones
         ],
     )
 
@@ -149,7 +153,10 @@ def open_document(
     return Document(id=wanted, title=document[0], passages=[text for (text,) in passages])
 
 
-@router.post("/documents/{document_id}/grants", status_code=204)
+CHANGES = [Depends(limits.changes)]
+
+
+@router.post("/documents/{document_id}/grants", status_code=204, dependencies=CHANGES)
 def grant(
     body: Grant,
     document: ManagedDocument,
@@ -168,7 +175,9 @@ def grant(
     outbox.change(pool, permissions, user.tenant, document, add=[grant_tuple(document, holder)])
 
 
-@router.delete("/documents/{document_id}/grants/{principal_id}", status_code=204)
+@router.delete(
+    "/documents/{document_id}/grants/{principal_id}", status_code=204, dependencies=CHANGES
+)
 def revoke(
     principal_id: str,
     document: ManagedDocument,

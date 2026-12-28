@@ -7,6 +7,8 @@ import psycopg
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
+from secure_rag.api import uploads
+from secure_rag.api.limits import SafeHttp
 from secure_rag.api.routes import router
 from secure_rag.auth.openfga import PermissionsUnavailable
 from secure_rag.config import get_settings
@@ -24,6 +26,8 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 # The built-in API docs load scripts from a CDN, which S18 forbids.
 app = FastAPI(title="secure-rag", lifespan=lifespan, openapi_url=None)
 app.include_router(router)
+app.include_router(uploads.router)
+app.add_middleware(SafeHttp)
 
 
 @app.exception_handler(PermissionsUnavailable)

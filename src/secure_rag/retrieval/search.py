@@ -1,6 +1,5 @@
-"""Hybrid search (plan section 9.3). Each stage is separate, so M3 can check permissions between.
-
-Nothing here checks permissions yet. Only the evaluation runner may call it before M3.
+"""Hybrid search (plan section 9.3). Each stage is separate, so authorized.py can check permissions
+between them. Nothing here checks permissions.
 """
 
 from collections import Counter
@@ -26,9 +25,12 @@ class Chunk:
     source_id: str
     title: str
     content: str
+    trust_level: str = "normal"
 
 
-COLUMNS = "c.id, c.document_id, d.source_id, d.title, c.content"
+COLUMNS = """c.id, c.document_id, d.source_id, d.title, c.content,
+    CASE WHEN d.flags && '{instructions,hidden_text,invisible_characters}'::text[]
+        THEN 'suspicious' ELSE d.trust_level END AS trust_level"""
 # shortcut: exact search reads every chunk, add an HNSW index when section 10.5 compares them.
 VECTOR_SEARCH = f"""
     SELECT {COLUMNS} FROM chunks c JOIN documents d ON d.id = c.document_id

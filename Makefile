@@ -1,7 +1,7 @@
 PROFILE ?= tiny
 SYSTEM ?= B0
 
-.PHONY: setup up down data attacks eval-up ingest eval check lint test test-security audit
+.PHONY: setup up down data attacks eval-up ingest eval attack check lint test test-security audit
 
 setup:
 	bash scripts/setup-env.sh
@@ -23,10 +23,13 @@ eval-up:
 	docker compose --profile eval up --wait eval-postgres eval-openfga
 
 ingest:
-	uv run --locked python -m evals.runners.run ingest $(PROFILE)
+	uv run --locked python -m evals.runners.run ingest $(PROFILE) --system $(SYSTEM)
 
 eval:
 	uv run --locked python -m evals.runners.run eval $(PROFILE) --system $(SYSTEM)
+
+attack:
+	uv run --locked python -m evals.runners.attacks $(PROFILE) --system $(SYSTEM)
 
 check:
 	uv run --locked python -m evals.runners.run check $(PROFILE)

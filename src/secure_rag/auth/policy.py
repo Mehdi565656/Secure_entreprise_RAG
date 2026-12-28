@@ -50,11 +50,14 @@ def document_tuples(
     project: str | None,
     sensitivity: str,
     grants: Iterable[str],
+    uploader: str | None = None,
 ) -> list[Tuple]:
     """One branch per row of section 4.3. `grants` holds `user:<id>` and `group:<id>`."""
     document = f"document:{document_id}"
     owner = f"department:{tenant}/{department}"
     tuples = [Tuple(f"tenant:{tenant}", "tenant", document), Tuple(owner, "owner", document)]
+    if uploader:  # may delete the document, which gives no reading access
+        tuples.append(Tuple(f"user:{uploader}", "uploader", document))
     if project:
         tuples.append(Tuple(f"project:{project}", "project", document))
     if sensitivity == "public_internal":

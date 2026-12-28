@@ -10,7 +10,7 @@ from testcontainers.community.postgres import PostgresContainer
 from testcontainers.core.container import DockerContainer
 from testcontainers.core.wait_strategies import HttpWaitStrategy
 
-from secure_rag.api import main
+from secure_rag.api import limits, main
 from secure_rag.auth.openfga import OpenFGA
 from secure_rag.config import get_settings
 from secure_rag.db.migrate import migrate
@@ -30,6 +30,7 @@ def database() -> Iterator[str]:
         with psycopg.connect(url) as connection:
             connection.execute("ALTER ROLE secure_rag_app LOGIN PASSWORD 'app'")
             connection.execute("ALTER ROLE secure_rag_worker LOGIN PASSWORD 'worker'")
+            connection.execute("ALTER ROLE secure_rag_ingest LOGIN PASSWORD 'ingest'")
         yield url
 
 
@@ -85,6 +86,8 @@ def client(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     monkeypatch.setenv("OIDC_KEYS_URL", "http://127.0.0.1:1")
     monkeypatch.setenv("MODELS_DIR", "no-models")
     get_settings.cache_clear()
+    for limit in (limits.questions, limits.changes):
+        limit._times.clear()
     with TestClient(main.app) as test_client:
         yield test_client
     get_settings.cache_clear()

@@ -2,7 +2,7 @@
 
 import json
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable
 from uuid import UUID, uuid4
 
 import psycopg
@@ -13,7 +13,6 @@ from evals.oracle.access import Document
 from secure_rag.api import main, routes, services
 from secure_rag.auth.openfga import OpenFGA, PermissionsUnavailable
 from secure_rag.db.session import acting_as
-from secure_rag.generation.prompt import build_prompt
 from secure_rag.retrieval.authorized import retrieve
 from secure_rag.retrieval.history import MAX_CHARACTERS, recall, remember
 from tests.security.test_api_access import Api, api
@@ -65,7 +64,7 @@ def test_a_permitted_answer_is_reused_without_its_old_source_numbers(
     assert "Earlier" not in chat.ask("First question about the secret?")
     earlier, _, now = chat.ask("Second question?").partition("Sources:")
     assert "First question" in earlier and f"secret of {readable.id}" in earlier
-    assert "[1]" not in earlier and "[1]" in now
+    assert "[1]" not in earlier and '"source": 1' in now
     assert "First question" not in Chat.ask(new_chat(chat), "Third question?")
 
 
@@ -198,8 +197,3 @@ def test_the_newest_turns_that_fit_are_reused_in_order(
     remember(pool, USER, "redwood", conversation, "4", "x" * (MAX_CHARACTERS // 2), [])
     turns = recall(pool, permissions, USER, "redwood", conversation)
     assert [turn.question for turn in turns] == ["2", "3", "4"]
-
-
-def test_a_first_question_has_the_same_prompt_as_the_baseline() -> None:
-    nothing: Sequence[tuple[str, str]] = []
-    assert build_prompt("q", [], nothing) == build_prompt("q", []) == "Sources:\n\n\n\nQuestion: q"

@@ -133,6 +133,7 @@
     {
       "metadata": {
         "relations": {
+          "can_delete": {},
           "can_read": {},
           "can_share": {},
           "contractor_can_read": {},
@@ -199,10 +200,39 @@
                 "type": "tenant"
               }
             ]
-          }
+          },
+          "uploader": {
+            "directly_related_user_types": [
+              {
+                "type": "user"
+              }
+            ]
+          },
+          "uploader_or_admin": {}
         }
       },
       "relations": {
+        "can_delete": {
+          "intersection": {
+            "child": [
+              {
+                "computedUserset": {
+                  "relation": "uploader_or_admin"
+                }
+              },
+              {
+                "tupleToUserset": {
+                  "computedUserset": {
+                    "relation": "employee"
+                  },
+                  "tupleset": {
+                    "relation": "tenant"
+                  }
+                }
+              }
+            ]
+          }
+        },
         "can_read": {
           "union": {
             "child": [
@@ -403,6 +433,30 @@
         },
         "tenant": {
           "this": {}
+        },
+        "uploader": {
+          "this": {}
+        },
+        "uploader_or_admin": {
+          "union": {
+            "child": [
+              {
+                "computedUserset": {
+                  "relation": "uploader"
+                }
+              },
+              {
+                "tupleToUserset": {
+                  "computedUserset": {
+                    "relation": "admin"
+                  },
+                  "tupleset": {
+                    "relation": "owner"
+                  }
+                }
+              }
+            ]
+          }
         }
       },
       "type": "document"

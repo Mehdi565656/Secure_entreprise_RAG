@@ -22,6 +22,7 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD:?run make setup}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?run make setup}
       WORKER_DB_PASSWORD: ${WORKER_DB_PASSWORD:?run make setup}
+      INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD:?run make setup}
       OPENFGA_DB_PASSWORD: ${OPENFGA_DB_PASSWORD:?run make setup}
       KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?run make setup}
     volumes:
@@ -142,6 +143,42 @@ services:
       setup:
         condition: service_completed_successfully
 
+  # Opens uploaded files. It has no network, no secrets and no writable disk. The socket is the only
+  # way in or out.
+  parser:
+    build: .
+    command: /app/.venv/bin/uvicorn secure_rag.ingestion.sandbox:app --uds /run/parser/parser.sock
+    restart: unless-stopped
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 2g
+    pids_limit: 100
+    cpus: 2
+    volumes:
+      - parser-socket:/run/parser
+
+  # Stores and deletes documents. The app can only put requests in its queue.
+  ingestion:
+    build: .
+    command: /app/.venv/bin/python -m secure_rag.ingestion.worker
+    restart: unless-stopped
+    environment:
+      INGEST_DATABASE_URL: postgresql://secure_rag_ingest:${INGEST_DB_PASSWORD:?run make setup}@postgres:5432/secure_rag
+      OPENFGA_URL: http://openfga:8080
+      OPENFGA_API_KEY: ${OPENFGA_API_KEY:?run make setup}
+      MODELS_DIR: /models
+      PARSER_SOCKET: /run/parser/parser.sock
+    volumes:
+      - ./data/raw/bge-small-en-v1.5:/models/bge-small-en-v1.5:ro
+      - parser-socket:/run/parser
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+      parser:
+        condition: service_started
+
   # Only for measuring the systems, including the insecure one. Started by "make eval-up", never by "make up".
   eval-postgres:
     image: pgvector/pgvector:1.0.0-pg18-trixie
@@ -180,3 +217,4 @@ services:
 volumes:
   postgres-data:
   eval-postgres-data:
+  parser-socket:
