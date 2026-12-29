@@ -289,7 +289,12 @@ def permission_layers(
     ):
         permissions.setup(Path("policies/model.json"))
         load_company(owner, permissions)
-        publish_labels(owner, permissions, read_labels(profile))
+        # Cleaning keeps documents with secrets out, so those have a label but no document.
+        loaded = set(owner.execute("SELECT tenant_id, source_id FROM documents").fetchall())
+        labels = read_labels(profile)
+        present = [row for row in labels if (row["tenant"], row["doc_id"]) in loaded]
+        print(f"{len(labels) - len(present)} labelled documents are not loaded", flush=True)
+        publish_labels(owner, permissions, present)
         owner.execute("ANALYZE document_acl")
         yield owner, pool, permissions
 
