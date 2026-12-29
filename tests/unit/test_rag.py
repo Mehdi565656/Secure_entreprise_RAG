@@ -11,7 +11,7 @@ from evals.runners import baseline
 from evals.runners.metrics import percentile, score, summarize
 from secure_rag.generation import llm
 from secure_rag.generation.prompt import ABSTAIN, abstained, cited_numbers
-from secure_rag.ingestion.chunking import split
+from secure_rag.ingestion.chunking import join, split
 from secure_rag.ingestion.store import MAX_TITLE, Document
 from secure_rag.retrieval import search
 from secure_rag.retrieval.search import Chunk, fuse, rerank, select
@@ -171,3 +171,10 @@ def test_both_providers_send_the_prompt_and_return_the_text(
 def test_a_missing_key_is_a_clear_error() -> None:
     with pytest.raises(ValueError, match="ANTHROPIC_API_KEY"):
         llm.complete(settings("anthropic"), "rules", "question")
+
+
+def test_the_viewer_puts_a_cut_text_together_again() -> None:
+    text = "\n\n".join(f"Line {n} has some  words," for n in range(200)).strip()
+    pieces = split(text, TOKENIZER, size=30, overlap=8)
+    assert len(pieces) > 10 and join(pieces) == text
+    assert join([]) == "" and join(["one"]) == "one" and join(["one", "two"]) == "one\ntwo"

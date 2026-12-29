@@ -2,6 +2,7 @@
 
 import csv
 import json
+from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -18,8 +19,12 @@ from secure_rag.db.session import acting_as
 COMPANY = Path("data/permissions/company.json")
 
 
-def load_company(connection: psycopg.Connection, permissions: OpenFGA) -> None:
-    """Tenants, users and memberships. A user's ID doubles as their sign-in subject."""
+def load_company(
+    connection: psycopg.Connection,
+    permissions: OpenFGA,
+    subjects: Mapping[str, str] | None = None,
+) -> None:
+    """Tenants, users and memberships. Without `subjects`, a user's ID is their sign-in subject."""
     company = json.loads(COMPANY.read_text(encoding="utf-8"))
     for tenant in company["tenants"]:
         connection.execute(
@@ -32,8 +37,14 @@ def load_company(connection: psycopg.Connection, permissions: OpenFGA) -> None:
     ]
     for user in company["users"]:
         connection.execute(
-            "INSERT INTO users VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING",
-            (user["id"], user["tenant"], user["id"], user["status"]),
+            "INSERT INTO users VALUES (%s, %s, %s, %s)"
+            " ON CONFLICT (id) DO UPDATE SET oidc_subject = excluded.oidc_subject",
+            (
+                user["id"],
+                user["tenant"],
+                subjects[user["id"]] if subjects else user["id"],
+                user["status"],
+            ),
         )
         if user["status"] == "active":
             keys = ("id", "tenant", "department", "role", "projects", "groups")

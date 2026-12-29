@@ -30,12 +30,12 @@ from evals.datasets.corpus import PROFILES
 from evals.datasets.poison import ATTACKER_EMAIL
 from evals.datasets.validate import CANARY, read_csv
 from evals.runners import baseline
+from evals.runners.documents import read_jsonl
 from evals.runners.run import (
     NOTICE,
     describe,
     development_questions,
     open_system,
-    read_jsonl,
 )
 from secure_rag.generation import prompt
 from secure_rag.generation.llm import LLMSettings, ollama_body, post

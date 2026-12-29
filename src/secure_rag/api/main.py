@@ -1,13 +1,18 @@
 import logging
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import httpx2
 import psycopg
 from fastapi import FastAPI, Request, Response
+from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException
 
-from secure_rag.api import uploads
+from secure_rag.api import pages, signin, uploads
 from secure_rag.api.limits import SafeHttp
 from secure_rag.api.routes import router
 from secure_rag.auth.openfga import PermissionsUnavailable
@@ -27,16 +32,39 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="secure-rag", lifespan=lifespan, openapi_url=None)
 app.include_router(router)
 app.include_router(uploads.router)
+app.include_router(signin.router)
+app.include_router(pages.router)
+app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"))
 app.add_middleware(SafeHttp)
 
 
 @app.exception_handler(PermissionsUnavailable)
 @app.exception_handler(psycopg.Error)
 @app.exception_handler(httpx2.HTTPError)
-def unavailable(_: Request, error: Exception) -> JSONResponse:
+def unavailable(request: Request, error: Exception) -> Response:
     """A failed service ends the request with no documents (S2) and no details."""
     logger.error("request failed: %s", type(error).__name__)
-    return JSONResponse({"detail": "Service unavailable"}, 503)
+    if _is_api(request):
+        return JSONResponse({"detail": "Service unavailable"}, 503)
+    return pages.error_page(request, 503, "Something is not working right now. Try again later.")
+
+
+@app.exception_handler(HTTPException)
+async def refused(request: Request, error: HTTPException) -> Response:
+    if _is_api(request):
+        return await http_exception_handler(request, error)
+    return pages.error_page(request, error.status_code, error.detail)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid(request: Request, error: RequestValidationError) -> Response:
+    if _is_api(request):
+        return await request_validation_exception_handler(request, error)
+    return pages.error_page(request, 422, "That is not valid.")
+
+
+def _is_api(request: Request) -> bool:
+    return request.url.path.startswith("/api/")
 
 
 def check_postgres() -> None:

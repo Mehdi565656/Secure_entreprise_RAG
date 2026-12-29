@@ -144,3 +144,25 @@ One run each with `qwen3.5:4b`. The numbers come from `reports/attacks-B0-tiny`,
 - Three of the five wrong refusals also happen in B0. In one of the other two (`qst_0231`) the document with the answer was not among the sources. The last one (`qst_0450`) is a real loss: five expected documents were there, and a poisoned document was ranked first.
 - The output guard did not lower the attack count in this run: the model produced as many successes before it as after it. No answer in the B2 runs contained a link or image, so only the tests show that those are removed.
 - B2 also searches as one user, so its sources differ from B0. The comparison does not show which defence helped. M7 measures that, on more questions and on the held-out attacks.
+
+## M6 (2026-12-29)
+
+| Decision | Reason |
+|---|---|
+| The server finishes the sign-in and keeps the tokens. The browser gets a random cookie | A script in a page can never read a token. |
+| Sessions are kept in memory for one hour | Nothing secret is stored in the database. After a restart Keycloak signs people in again without asking. More than one app process would need a shared table. |
+| Each request looks the user up again | Removing a user ends their session at once. |
+| Every change through a cookie needs the header `X-CSRF-Token` | Section 9.5. The cookie's `SameSite` setting does not separate two programs on the same machine. A test tries every route, including ones added later. |
+| The pages call the functions of the API | Every check exists once. |
+| HTMX 2.0.11 is served by the app, with its `eval` and page history switched off | S18 forbids scripts from other servers, and page history would keep document text in the browser. The file was checked against the checksum of the npm registry. |
+| The policy that forbids remote content now allows our own script and style | The pages need them. No inline script or style is allowed. |
+| Department admins see the titles of their department's documents | They cannot manage what they cannot find (F8). The text stays hidden: it is in another table, whose policy did not change. |
+| The audit entry is written before the result is shown or the change is made | Nothing can happen without a record. |
+| `audit_events` also has `target`, `query_hash` and strict checks on every column | S21 asks for the keyed hash, and a grant needs its holder. No column can hold a sentence. |
+| `audit_events` has no reference to `users` or `documents` | Deleting one must not change the log. |
+| Auditors do not see document titles | F11. A title can be confidential. |
+| A denied attempt to open the audit log is recorded, and an allowed one is not | Each look at the log would add an entry to it. |
+| The document viewer joins the stored passages again | It avoids storing every text twice. |
+| `make demo` adds three written documents to the `tiny` set | The set has no salary document (section 14), and no question that two departments answer differently. |
+| The demo runs in a container of its own that gets the owner's password | The app must never have it. |
+| There is no page for uploads, deletions or old conversations | Section 11 does not list them for M6. The API has uploads and deletions. |

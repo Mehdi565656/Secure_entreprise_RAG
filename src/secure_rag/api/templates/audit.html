@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block main %}
+<h1>Audit log</h1>
+<p>IDs and decisions only. Questions appear as a code: the same code means the same question.</p>
+<div class="scroll">
+<table>
+  <thead><tr>
+    <th scope="col">Time (UTC)</th><th scope="col">User</th><th scope="col">Action</th>
+    <th scope="col">Decision</th><th scope="col">Documents</th><th scope="col">For</th>
+    <th scope="col">Question</th><th scope="col">Took</th>
+  </tr></thead>
+  <tbody>
+    {% for event in events %}
+    <tr>
+      <td>{{ event.created_at.strftime("%Y-%m-%d %H:%M:%S") }}</td><td>{{ event.user_id }}</td>
+      <td>{{ event.event_type }}</td><td>{{ event.decision }}</td>
+      <td>{% for id in event.document_ids %}<code>{{ id }}</code> {% endfor %}</td>
+      <td>{{ event.target or "" }}</td><td><code>{{ (event.query_hash or "")[:12] }}</code></td>
+      <td>{% if event.latency_ms is not none %}{{ event.latency_ms }} ms{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8">Nothing here.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if events|length == limit %}<p><a href="/audit?before={{ events[-1].id }}">Older</a></p>{% endif %}
+{% endblock %}

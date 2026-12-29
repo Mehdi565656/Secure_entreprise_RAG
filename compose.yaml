@@ -101,10 +101,13 @@ services:
       OPENFGA_URL: http://openfga:8080
       OPENFGA_API_KEY: ${OPENFGA_API_KEY:?run make setup}
       KEYCLOAK_MANAGEMENT_URL: http://keycloak:9000
-      # The issuer is the address the browser uses. The keys are fetched inside the network.
+      # The issuer is the address the browser uses. The app itself uses the one inside the network.
       OIDC_ISSUER: http://127.0.0.1:8080/realms/secure-rag
       OIDC_AUDIENCE: secure-rag-api
-      OIDC_KEYS_URL: http://keycloak:8080/realms/secure-rag/protocol/openid-connect/certs
+      OIDC_BACKCHANNEL_URL: http://keycloak:8080/realms/secure-rag
+      OIDC_CLIENT_ID: secure-rag-web
+      PUBLIC_URL: http://127.0.0.1:8000
+      AUDIT_KEY: ${AUDIT_KEY:?run make setup}
       MODELS_DIR: /models
       LLM_PROVIDER: ${LLM_PROVIDER:?run make setup}
       LLM_MODEL: ${LLM_MODEL:?run make setup}
@@ -178,6 +181,28 @@ services:
         condition: service_completed_successfully
       parser:
         condition: service_started
+
+  # Adds the demo accounts and documents, then stops. Started by "make demo", never by "make up".
+  demo:
+    build: .
+    command: /app/.venv/bin/python -m evals.demo
+    profiles: [demo]
+    environment:
+      OWNER_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?run make setup}@postgres:5432/secure_rag
+      OPENFGA_URL: http://openfga:8080
+      OPENFGA_API_KEY: ${OPENFGA_API_KEY:?run make setup}
+      KEYCLOAK_URL: http://keycloak:8080
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?run make setup}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?run make setup}
+      MODELS_DIR: /models
+    volumes:
+      - ./evals:/app/evals:ro
+      - ./data/permissions:/app/data/permissions:ro
+      - ./data/generated:/app/data/generated:ro
+      - ./data/raw/bge-small-en-v1.5:/models/bge-small-en-v1.5:ro
+    depends_on:
+      app:
+        condition: service_healthy
 
   # Only for measuring the systems, including the insecure one. Started by "make eval-up", never by "make up".
   eval-postgres:

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Company documents{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  {# No inline styles or scripts, which the Content Security Policy forbids. No page history in the
+     browser's storage. Errors go to #error. #}
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false,
+    "allowScriptTags": false, "historyCacheSize": 0, "responseHandling": [
+    {"code": "204", "swap": false}, {"code": "[23]..", "swap": true},
+    {"code": "[45]..", "swap": true, "error": true, "target": "#error", "swapOverride": "innerHTML"}
+    ]}'>
+  <script src="/static/htmx.min.js" defer></script>
+</head>
+<body{% if visitor %} hx-headers='{"X-CSRF-Token": "{{ visitor.csrf }}"}'{% endif %}>
+  {% if visitor %}
+  <header>
+    <nav aria-label="Main">
+      {% if not visitor.auditor %}<a href="/chat">Ask</a>{% endif %}
+      {% if visitor.manages %}<a href="/manage">Manage access</a>{% endif %}
+      {% if visitor.auditor %}<a href="/audit">Audit log</a>{% endif %}
+    </nav>
+    <span>Signed in as <strong>{{ visitor.id }}</strong></span>
+    <button type="button" class="quiet" hx-post="/logout" hx-swap="none">Sign out</button>
+  </header>
+  {% endif %}
+  <main>
+    {% block main %}{% endblock %}
+    <p id="error" role="alert"></p>
+  </main>
+</body>
+</html>

@@ -19,8 +19,9 @@ CHANGES_PER_MINUTE = 20
 WINDOW_SECONDS = 60
 
 HEADERS = {
-    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none';"
-    " form-action 'none'",
+    # The pages load only our own script and style, and talk only to this server.
+    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self';"
+    " connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
     "Cache-Control": "no-store",

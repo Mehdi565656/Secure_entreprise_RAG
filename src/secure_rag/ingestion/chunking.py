@@ -1,4 +1,6 @@
 import re
+from collections.abc import Sequence
+from itertools import pairwise
 
 from tokenizers import CompiledTokenizer
 
@@ -35,3 +37,17 @@ def split(
             start -= 1
             repeated += tokens[start]
     return chunks
+
+
+def join(chunks: Sequence[str]) -> str:
+    """The text that `split` cut, for reading.
+
+    shortcut: finds the repeated part by comparing, so a table that repeats one word for a whole
+    overlap can lose a few of them. Store the full text if that ever matters.
+    """
+    text = chunks[0] if chunks else ""
+    for previous, chunk in pairwise(chunks):
+        longest = range(min(len(previous), len(chunk)), 0, -1)
+        shared = next((n for n in longest if previous.endswith(chunk[:n])), 0)
+        text += chunk[shared:] if shared else f"\n{chunk}"
+    return text

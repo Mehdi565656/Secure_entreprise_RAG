@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Manage access{% endblock %}
+{% block main %}
+<h1>Manage access</h1>
+<p>You see the titles of your department's documents, not what they say. Only confidential and restricted documents accept grants.</p>
+<search>
+  <form action="/manage">
+    <label for="q">Search titles</label>
+    <div class="row"><input id="q" name="q" value="{{ q }}" maxlength="200"><button>Search</button></div>
+  </form>
+</search>
+<table>
+  <thead><tr><th scope="col">Title</th><th scope="col">Department</th><th scope="col">Sensitivity</th></tr></thead>
+  <tbody>
+    {% for id, title, department, sensitivity in documents %}
+    <tr><td><a href="/manage/{{ id }}">{{ title }}</a></td><td>{{ department }}</td><td>{{ sensitivity }}</td></tr>
+    {% else %}
+    <tr><td colspan="3">No documents found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% if documents|length == limit %}<p class="note">Only the first {{ limit }} are shown. Search to find others.</p>{% endif %}
+{% endblock %}

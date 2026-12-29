@@ -1,0 +1,26 @@
+<section id="grants">
+  {% if open %}
+  <h2>Granted to</h2>
+  <ul>
+    {% for holder in granted %}
+    <li>{{ holder }}
+      <button type="button" class="quiet" hx-delete="/manage/{{ document }}/grants/{{ holder|urlencode }}"
+              hx-target="#grants" hx-swap="outerHTML" aria-label="Revoke access of {{ holder }}">Revoke</button></li>
+    {% else %}
+    <li>Nobody. Roles may still give access.</li>
+    {% endfor %}
+  </ul>
+  <form hx-post="/manage/{{ document }}/grants" hx-target="#grants" hx-swap="outerHTML">
+    <label for="holder">Grant access to</label>
+    <div class="row">
+      <select id="holder" name="holder" required>
+        {% for holder in holders %}<option>{{ holder }}</option>{% endfor %}
+      </select>
+      <button>Grant</button>
+    </div>
+  </form>
+  {% else %}
+  <p>This document is open to everyone its sensitivity allows, so it has no grants.</p>
+  {% endif %}
+</section>
+{% if partial %}<p id="error" role="alert" hx-swap-oob="true"></p>{% endif %}

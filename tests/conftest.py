@@ -12,6 +12,7 @@ from testcontainers.core.wait_strategies import HttpWaitStrategy
 
 from secure_rag.api import limits, main
 from secure_rag.auth.openfga import OpenFGA
+from secure_rag.auth.sessions import sessions
 from secure_rag.config import get_settings
 from secure_rag.db.migrate import migrate
 
@@ -83,11 +84,15 @@ def client(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     monkeypatch.setenv("KEYCLOAK_MANAGEMENT_URL", "http://127.0.0.1:1")
     monkeypatch.setenv("OIDC_ISSUER", "http://issuer.invalid")
     monkeypatch.setenv("OIDC_AUDIENCE", "secure-rag-api")
-    monkeypatch.setenv("OIDC_KEYS_URL", "http://127.0.0.1:1")
+    monkeypatch.setenv("OIDC_CLIENT_ID", "secure-rag-web")
+    monkeypatch.setenv("OIDC_BACKCHANNEL_URL", "http://127.0.0.1:1")
+    monkeypatch.setenv("PUBLIC_URL", "http://testserver")
+    monkeypatch.setenv("AUDIT_KEY", "audit-key-for-tests")
     monkeypatch.setenv("MODELS_DIR", "no-models")
     get_settings.cache_clear()
     for limit in (limits.questions, limits.changes):
         limit._times.clear()
+    sessions.clear()
     with TestClient(main.app) as test_client:
         yield test_client
     get_settings.cache_clear()

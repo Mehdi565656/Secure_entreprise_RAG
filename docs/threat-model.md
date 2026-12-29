@@ -2,7 +2,7 @@
 
 Expands section 2 of `SECURE_RAG_PLAN.md`. S and F numbers refer to that file.
 
-**Status at M5:** the controls for T1 to T6, T8 and T10, and the identical "not found" response of T7, are built and tested. The others are planned, not built. The "Milestone" column shows when each one arrives.
+**Status at M6:** the controls for T1 to T10 are built and tested. The "Milestone" column shows when each one arrived.
 
 ## What we protect
 
@@ -59,6 +59,8 @@ If OpenFGA, the identity check or the database fails, the system returns no docu
 
 If a change of permissions fails, the admin gets an error and must try again. If the service that copies changes to PostgreSQL stops, new grants stay hidden and revocations still work, because OpenFGA is asked before any text is used.
 
+If an entry cannot be written to the audit log, the request fails before anything is shown or changed.
+
 If the parser or the ingestion worker stops, uploads wait. Questions still work.
 
 ## Accepted risks
@@ -69,9 +71,15 @@ If the parser or the ingestion worker stops, uploads wait. Questions still work.
 - Personal data is found by patterns only, so names are not labelled.
 - One slow file can hold up the upload queue for 30 seconds, and a user can have 20 files waiting.
 - The rate limits count within one process.
-- Conversations store questions and answers in PostgreSQL. After a revocation the text stays there, but it is not used again. No page shows old conversations yet. M6 must make the same check before showing one.
+- Conversations store questions and answers in PostgreSQL. After a revocation the text stays there, but it is not used again. No page shows old conversations. A page that does must make the same check first.
 - A user can type what they remember of a revoked document into a new question.
-- An admin cannot grant access to themselves, but two admins of one department could help each other. The audit log of M6 will record grants.
+- An admin cannot grant access to themselves, but two admins of one department could help each other. The audit log records every grant.
+- A department admin sees the title, sensitivity and grants of every document of their department, but not its text. A title can say something by itself.
+- A browser session lasts an hour. Disabling an account only in Keycloak does not end it. Marking the user as removed in `users` does, at once.
+- Sessions live in the memory of one process, so a restart ends them.
+- The audit log holds which documents an answer could rest on, so an auditor learns that a document with a certain ID exists. They cannot open it.
+- The database owner can still change the audit log. Only the application cannot.
+- A recorded change may have failed, because the entry is written first.
 - Response time may still reveal something about hidden documents.
 - A permitted but poisoned document can still mislead its reader.
 - Hosted LLMs receive the prompt text. This is acceptable only because the data is synthetic.

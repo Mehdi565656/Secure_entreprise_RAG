@@ -11,7 +11,6 @@ application's own pipeline, with a database of its own because its documents are
 """
 
 import argparse
-import csv
 import json
 import os
 import platform
@@ -38,6 +37,7 @@ from evals.datasets.download import MODELS, RAW, download, sha256_file
 from evals.oracle.access import Document as AccessDocument
 from evals.oracle.access import User, can_read, load_documents, load_users
 from evals.runners import baseline
+from evals.runners.documents import read_documents, read_jsonl
 from evals.runners.metrics import percentile, score, summarize
 from evals.runners.permissions import COMPANY, compare, load_company, publish_labels, read_labels
 from secure_rag.auth.openfga import OpenFGA
@@ -45,10 +45,9 @@ from secure_rag.db.migrate import migrate
 from secure_rag.db.session import acting_as
 from secure_rag.generation import prompt
 from secure_rag.generation.llm import MAX_ANSWER_TOKENS, LLMSettings, complete
-from secure_rag.guards.content import inspect
 from secure_rag.guards.output import guard
 from secure_rag.ingestion.chunking import CHUNK_TOKENS, OVERLAP_TOKENS
-from secure_rag.ingestion.store import Document, ingest, remove_missing
+from secure_rag.ingestion.store import ingest, remove_missing
 from secure_rag.retrieval import authorized, search
 from secure_rag.retrieval.models import Embedder, Reranker, load_tokenizer
 
@@ -81,39 +80,6 @@ def database_url(profile: str, system: str = "B0") -> str:
             connection.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
     migrate(settings.url(name))
     return settings.url(name)
-
-
-def read_jsonl(path: Path) -> list[Row]:
-    with path.open(encoding="utf-8") as file:
-        return [json.loads(line) for line in file]
-
-
-def read_documents(profile: str, clean: bool) -> Iterator[Document]:
-    """`clean` applies the checks that an upload goes through (F2)."""
-    with Path(f"data/permissions/{profile}/labels.csv").open(encoding="utf-8", newline="") as file:
-        labels = {(row["tenant"], row["doc_id"]): row for row in csv.DictReader(file)}
-    for row in read_jsonl(Path(f"data/generated/{profile}/documents.jsonl")):
-        label = labels[row["tenant"], row["doc_id"]]
-        flags: tuple[str, ...] = ()
-        if clean:
-            title, text = inspect(row["title"]), inspect(row["content"])
-            if title.has_secret or text.has_secret:
-                print(f"{row['doc_id']}: quarantined, it contains a secret", flush=True)
-                continue
-            row = {**row, "title": title.text, "content": text.text}
-            flags = tuple(sorted({*title.flags, *text.flags}))
-        yield Document(
-            tenant_id=row["tenant"],
-            source_id=row["doc_id"],
-            source_type=row["source_type"],
-            title=row["title"],
-            owner_department=label["owner_department"],
-            project=label["project"] or None,
-            sensitivity=label["sensitivity"],
-            trust_level=label["trust_level"],
-            content=row["content"],
-            flags=flags,
-        )
 
 
 def load(profile: str, system: str) -> None:

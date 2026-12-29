@@ -11,11 +11,17 @@ from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 import httpx2
+import psycopg
 import pytest
+from fastapi.testclient import TestClient
+from psycopg_pool import ConnectionPool
 from testcontainers.core.container import DockerContainer
 from testcontainers.core.wait_strategies import HttpWaitStrategy
 
+from secure_rag.api import main, services
+from secure_rag.auth.sessions import sessions
 from secure_rag.auth.tokens import Claims, InvalidToken, TokenVerifier
+from secure_rag.config import get_settings
 
 IMAGE = "quay.io/keycloak/keycloak:26.8.4"
 PASSWORD = secrets.token_hex(16)
@@ -130,3 +136,39 @@ def test_only_an_administrator_can_change_a_users_tenant(realm: httpx2.Client) -
     assert tenant["permissions"]["edit"] == ["admin"]
     # Attributes outside the profile must stay refused, not become editable.
     assert profile.get("unmanagedAttributePolicy") in (None, "ADMIN_VIEW")
+
+
+def test_the_app_signs_in_and_out_at_the_real_server(
+    realm: httpx2.Client,
+    client: TestClient,
+    owner: psycopg.Connection,
+    pool: ConnectionPool,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    users = "/admin/realms/secure-rag/users"
+    realm.headers["Authorization"] = f"Bearer {admin_token(realm)}"  # the first one may be too old
+    subject = realm.get(users).json()[0]["id"]
+    owner.execute("INSERT INTO tenants VALUES ('redwood', 'redwood')")
+    owner.execute("INSERT INTO users VALUES ('anna', 'redwood', %s, 'active')", (subject,))
+    issuer = f"{str(realm.base_url).rstrip('/')}/realms/secure-rag"
+    monkeypatch.setenv("PUBLIC_URL", CALLBACK.removesuffix("/auth/callback"))
+    monkeypatch.setenv("OIDC_BACKCHANNEL_URL", issuer)
+    get_settings.cache_clear()
+    keys = TokenVerifier(issuer, "secure-rag-api", f"{issuer}/protocol/openid-connect/certs")
+    overrides: dict[Any, Any] = main.app.dependency_overrides
+    monkeypatch.setitem(overrides, services.get_pool, lambda: pool)
+    monkeypatch.setitem(overrides, services.get_verifier, lambda: keys)
+
+    sent = client.get("/login", follow_redirects=False).headers["location"]
+    query = {name: values[0] for name, values in parse_qs(urlsplit(sent).query).items()}
+    answer = {name: values[0] for name, values in sign_in(realm, query).items()}
+    done = client.get("/auth/callback", params=answer, follow_redirects=False)
+    assert (done.status_code, done.headers["location"]) == (303, "/chat")
+    signed_in = realm.get(f"{users}/{subject}/sessions").json()
+
+    found = sessions.find(client.cookies.get("session") or "")
+    assert found and found.claims == Claims(subject, "redwood")
+    assert client.post("/logout", headers={"X-CSRF-Token": found.csrf}).status_code == 204
+    assert "session" not in client.cookies
+    # Earlier tests signed in as the same person. Only this session ends.
+    assert len(realm.get(f"{users}/{subject}/sessions").json()) == len(signed_in) - 1

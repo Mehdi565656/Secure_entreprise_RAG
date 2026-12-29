@@ -1,7 +1,7 @@
 """Queue uploads and deletions for the ingestion worker (S8)."""
 
 from typing import Annotated, Literal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
 from psycopg.rows import class_row
@@ -11,6 +11,7 @@ from pydantic import BaseModel
 from secure_rag.api.limits import changes
 from secure_rag.api.routes import CurrentUser, Permissions, Pool, missing
 from secure_rag.api.services import User
+from secure_rag.audit.log import record
 from secure_rag.db.session import acting_as
 from secure_rag.ingestion.parse import KINDS, MAX_FILE
 from secure_rag.ingestion.worker import may_upload
@@ -45,13 +46,17 @@ def upload(
         raise HTTPException(422, f"The file name must end in one of: {', '.join(KINDS)}")
     held = permissions.principals(user.id, user.tenant)
     if not may_upload(held, user.tenant, department, project or None):
+        record(pool, user.tenant, user.id, "upload", "denied")
         raise HTTPException(403, "You cannot upload to this department or project")
     content = file.file.read(MAX_FILE + 1)
     if len(content) > MAX_FILE:
         raise HTTPException(413, "Too large")
-    job = _queue(
+    job = uuid4()
+    record(pool, user.tenant, user.id, "upload", "allowed", target=f"upload:{job}")
+    _queue(
         pool,
         user,
+        id=job,
         action="upload",
         file_name=name,
         department=department,
@@ -76,14 +81,16 @@ def delete_document(
     except ValueError:
         raise missing() from None
     if not permissions.can_delete(user.id, document):
+        record(pool, user.tenant, user.id, "delete", "denied", [document])
         raise missing()
+    record(pool, user.tenant, user.id, "delete", "allowed", [document])
     # Queued first, so that the text also goes away if the app stops right after this.
-    _queue(pool, user, action="delete", document_id=document)
+    _queue(pool, user, id=uuid4(), action="delete", document_id=document)
     # From here on nobody can read it.
     permissions.delete(permissions.tuples_of(document))
 
 
-def _queue(pool: ConnectionPool, user: User, **values: object) -> UUID:
+def _queue(pool: ConnectionPool, user: User, **values: object) -> None:
     with acting_as(pool, user.tenant, user=user.id) as connection:
         waiting = connection.execute(
             "SELECT count(*) FROM ingestion_jobs WHERE status = 'waiting'"
@@ -99,15 +106,13 @@ def _queue(pool: ConnectionPool, user: User, **values: object) -> UUID:
             "content": b"",
             **values,
         }
-        row = connection.execute(
-            "INSERT INTO ingestion_jobs (tenant_id, user_id, action, document_id, file_name,"
-            " department, project, sensitivity, content) VALUES (%(tenant)s, %(user)s, %(action)s,"
-            " %(document_id)s, %(file_name)s, %(department)s, %(project)s, %(sensitivity)s,"
-            " %(content)s) RETURNING id",
+        connection.execute(
+            "INSERT INTO ingestion_jobs (id, tenant_id, user_id, action, document_id, file_name,"
+            " department, project, sensitivity, content) VALUES (%(id)s, %(tenant)s, %(user)s,"
+            " %(action)s, %(document_id)s, %(file_name)s, %(department)s, %(project)s,"
+            " %(sensitivity)s, %(content)s)",
             {**job, "tenant": user.tenant, "user": user.id},
-        ).fetchone()
-        assert row is not None  # noqa: S101 - RETURNING always gives a row here
-        return UUID(str(row[0]))
+        )
 
 
 def _find(pool: ConnectionPool, user: User, job: UUID) -> Upload:

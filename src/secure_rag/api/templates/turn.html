@@ -1,0 +1,15 @@
+<article>
+  <h2>{{ question }}</h2>
+  <p>{{ text }}</p>
+  {% if answer.citations %}
+  <h3>Sources</h3>
+  <ul>
+    {% for source in answer.citations %}
+    <li>[{{ source.number }}] <a href="{{ links[source.number] }}">{{ source.title }}</a></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <p class="note">{{ answer.notice }}</p>
+</article>
+{% with partial = True %}{% include "chat_form.html" %}{% endwith %}
+<p id="error" role="alert" hx-swap-oob="true"></p>

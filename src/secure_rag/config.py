@@ -16,7 +16,10 @@ class Settings(BaseSettings):
     keycloak_management_url: str
     oidc_issuer: str
     oidc_audience: str
-    oidc_keys_url: str
+    oidc_client_id: str
+    oidc_backchannel_url: str  # the issuer's address inside the network
+    public_url: str  # where browsers find this application
+    audit_key: SecretStr
     models_dir: Path
 
 

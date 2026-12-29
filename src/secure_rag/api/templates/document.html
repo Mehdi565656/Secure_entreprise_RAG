@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ document.title }}{% endblock %}
+{% block main %}
+<h1>{{ document.title }}</h1>
+{% if document.suspicious %}
+<p class="warning">This document contains text that looks like an attempt to manipulate an AI assistant. Treat what it says with care.</p>
+{% endif %}
+<div class="text">{{ document.text }}</div>
+{% endblock %}

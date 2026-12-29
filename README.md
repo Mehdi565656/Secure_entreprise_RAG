@@ -2,7 +2,7 @@
 
 An assistant that answers questions over internal documents, where permissions are enforced in code and in the database, never by the language model. It is measured against a plain RAG baseline.
 
-**Status:** M5 (uploads, injection and output defences). The API checks who is asking and what they may read before any text reaches a model. Department admins can grant and revoke access, and an earlier answer is reused only while every document behind it may still be read. Uploaded files are opened in a container without a network, and every answer is checked before anyone sees it. There is no sign-in or chat page yet (M6), so the running app is empty until someone uploads through the API. The plain system without security, called B0, exists only for comparison.
+**Status:** M6 (pages and audit log). The API checks who is asking and what they may read before any text reaches a model. Department admins can grant and revoke access, and an earlier answer is reused only while every document behind it may still be read. Uploaded files are opened in a container without a network, and every answer is checked before anyone sees it. People sign in through the browser to ask questions, open the sources, manage access and, as an auditor, read the audit log. The plain system without security, called B0, exists only for comparison.
 
 ## Run it
 
@@ -13,6 +13,7 @@ You need Docker with Compose, [uv](https://docs.astral.sh/uv/), Git and, optiona
 | `make setup` | `bash scripts/setup-env.sh`, then `uv sync --locked` |
 | `make up` | `docker compose up --build --wait --wait-timeout 300` |
 | `make down` | `docker compose down` |
+| `make demo` | `docker compose --profile demo run --rm --build demo` |
 | `make data PROFILE=tiny` | `uv run --locked python -m evals.datasets.build tiny` |
 | `make attacks` | `uv run --locked python -m evals.datasets.attacks` |
 | `make eval-up` | `docker compose --profile eval up --wait eval-postgres eval-openfga` |
@@ -29,9 +30,25 @@ After `make up`, <http://127.0.0.1:8000/health> returns 200 when PostgreSQL, Ope
 
 `make data` downloads 1.4 GB the first time, and `make attacks` 1.9 GB. The tests need neither, but they need Docker.
 
-## Score the baseline
+## Try it
 
 1. Install [Ollama](https://ollama.com/download), start it and run `ollama pull qwen3.5:4b`. To use another model, change the `LLM_` settings in `.env`.
+2. Run `make up`, `make data` and `make demo`. The first `make demo` takes about 5 minutes.
+3. Open <http://127.0.0.1:8000> and sign in with one of these names. The password of every demo account is `DEMO_PASSWORD` in `.env`.
+
+| Name | Try |
+|---|---|
+| `redwood-hr-manager` | "What is the salary band of a senior engineer?" gives an answer with its source |
+| `redwood-eng-1` | The same question gives "not enough information". "What is the weekly on-call allowance?" gives 320 euros |
+| `redwood-support-1` | The on-call question gives 180 euros |
+| `redwood-eng-admin` | Under "Manage access", revoke the grants of "Engineering on-call allowance". `redwood-eng-1` no longer gets that answer |
+| `redwood-auditor` | The audit log, without any question, title or text |
+
+`data/permissions/company.json` lists all 25 accounts. Running `make demo` again puts the grants back.
+
+## Score the baseline
+
+1. Set up Ollama as above.
 2. Run `make eval-up`, `make data`, `make ingest` and `make eval`. The first run downloads 1.2 GB of search models.
 
 Scores go to `reports/B0-<profile>/summary.json`, and each answer to `results.jsonl` beside it.
@@ -63,7 +80,7 @@ docker run --rm -v "$PWD/policies:/p:ro" openfga/cli:v0.9.0 model transform --fi
 
 ## Grant and revoke access
 
-A department admin sends these requests with their access token. `principal_id` is `user:<id>` or `group:<id>`.
+A department admin uses the page "Manage access", or sends these requests with an access token. `principal_id` is `user:<id>` or `group:<id>`.
 
 | Request | Effect |
 |---|---|
@@ -74,7 +91,13 @@ Only `confidential` and `restricted` documents accept grants, and admins cannot 
 
 `POST /api/chat` returns a `conversation_id`. Send it with the next question to continue the conversation.
 
+## Audit log
+
+`GET /api/audit`, or the page "Audit log", shows a security auditor who did what in their own company: sign-ins, questions, opened documents, grants, uploads and deletions, with document IDs and the decision. Equal questions get equal codes, made with `AUDIT_KEY`. The application can add entries but cannot change or delete them, and it shows nothing if it cannot write the entry.
+
 ## Upload and delete documents
+
+There is no page for this yet.
 
 | Request | Effect |
 |---|---|

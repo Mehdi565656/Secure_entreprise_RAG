@@ -1,0 +1,10 @@
+<form id="ask" hx-post="/chat" hx-target="#turns" hx-swap="beforeend"
+      hx-disabled-elt="find button" hx-indicator="#working"{% if partial %} hx-swap-oob="true"{% endif %}>
+  <input type="hidden" name="conversation_id" value="{{ conversation }}">
+  <label for="question">Your question</label>
+  <div class="row">
+    <input id="question" name="question" required maxlength="2000" autocomplete="off" autofocus>
+    <button>Ask</button>
+  </div>
+  <p id="working" role="status">Searching your documents and checking the answer. This can take a minute.</p>
+</form>

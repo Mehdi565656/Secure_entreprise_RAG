@@ -10,6 +10,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg_pool import ConnectionPool
 
 from secure_rag.auth.openfga import OpenFGA
+from secure_rag.auth.sessions import Session, browser_session
 from secure_rag.auth.tokens import InvalidToken, TokenVerifier
 from secure_rag.config import STORE, get_settings
 from secure_rag.db.session import find_user
@@ -53,7 +54,8 @@ def get_permissions() -> OpenFGA:
 @lru_cache
 def get_verifier() -> TokenVerifier:
     settings = get_settings()
-    return TokenVerifier(settings.oidc_issuer, settings.oidc_audience, settings.oidc_keys_url)
+    keys_url = f"{settings.oidc_backchannel_url}/protocol/openid-connect/certs"
+    return TokenVerifier(settings.oidc_issuer, settings.oidc_audience, keys_url)
 
 
 @lru_cache
@@ -71,21 +73,31 @@ def get_llm() -> LLMSettings:
     return LLMSettings()
 
 
+LLM = Annotated[LLMSettings, Depends(get_llm)]
+
+
 def current_user(
     pool: Annotated[ConnectionPool, Depends(get_pool)],
     verifier: Annotated[TokenVerifier, Depends(get_verifier)],
     credentials: Annotated[
         HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))
     ],
+    session: Annotated[Session | None, Depends(browser_session)],
 ) -> User:
-    """Identity comes from the token alone. Every failure looks the same."""
+    """Identity comes only from a verified token: one sent now, or the one used to sign in.
+
+    Every failure looks the same. The user is looked up each time, so removing one works at once.
+    """
     refused = HTTPException(401, "Not signed in", {"WWW-Authenticate": "Bearer"})
-    if credentials is None:
+    if credentials:
+        try:
+            claims = verifier.verify(credentials.credentials)
+        except InvalidToken:
+            raise refused from None
+    elif session:
+        claims = session.claims
+    else:
         raise refused
-    try:
-        claims = verifier.verify(credentials.credentials)
-    except InvalidToken:
-        raise refused from None
     user = find_user(pool, claims)
     if user is None:
         raise refused

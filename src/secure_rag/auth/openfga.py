@@ -116,6 +116,29 @@ class OpenFGA:
         found = self._read(user=holder, object=f"tenant:{tenant}")
         return any(t.relation in ("employee", "contractor") for t in found)
 
+    def is_auditor(self, user: str, tenant: str) -> bool:
+        found = self._read(user=f"user:{user}", relation="auditor", object=f"tenant:{tenant}")
+        return any(found)
+
+    def manages(self, user: str, tenant: str) -> list[str]:
+        """The departments of this tenant that the user administers."""
+        held = self._read(user=f"user:{user}", object="department:")
+        prefix = f"department:{tenant}/"
+        return sorted(
+            t.object.removeprefix(prefix)
+            for t in held
+            if t.relation == "admin" and t.object.startswith(prefix)
+        )
+
+    def holders(self, tenant: str) -> list[str]:
+        """Every user and group of the tenant that can hold a grant."""
+        people = self._read(object=f"tenant:{tenant}")
+        groups = self._read(user=f"tenant:{tenant}", relation="tenant", object="group:")
+        return sorted(
+            [t.user for t in people if t.relation in ("employee", "contractor")]
+            + [t.object for t in groups]
+        )
+
     def _read(self, **key: str) -> Iterator[Tuple]:
         body: dict[str, Any] = {"tuple_key": key, "page_size": 100, **CONSISTENT}
         while True:

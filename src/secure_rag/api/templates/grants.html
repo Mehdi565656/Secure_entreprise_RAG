@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Access to {{ row[0] }}{% endblock %}
+{% block main %}
+<h1>{{ row[0] }}</h1>
+<p>Department: {{ row[1] }}. Sensitivity: {{ row[2] }}.</p>
+{% include "grant_list.html" %}
+<p><a href="/manage">Back to the list</a></p>
+{% endblock %}

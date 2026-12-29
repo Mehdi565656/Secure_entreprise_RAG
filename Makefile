@@ -1,7 +1,7 @@
 PROFILE ?= tiny
 SYSTEM ?= B0
 
-.PHONY: setup up down data attacks eval-up ingest eval attack check lint test test-security audit
+.PHONY: setup up down demo data attacks eval-up ingest eval attack check lint test test-security audit
 
 setup:
 	bash scripts/setup-env.sh
@@ -12,6 +12,9 @@ up:
 
 down:
 	docker compose down
+
+demo:
+	docker compose --profile demo run --rm --build demo
 
 data:
 	uv run --locked python -m evals.datasets.build $(PROFILE)

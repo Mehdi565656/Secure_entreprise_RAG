@@ -16,6 +16,7 @@ from testcontainers.core.container import DockerContainer
 
 from evals.oracle.access import Document, User, can_read, load_documents, load_users
 from evals.runners.permissions import compare, load_company, publish_labels, read_labels
+from secure_rag.audit.log import record
 from secure_rag.auth.openfga import OpenFGA, PermissionsUnavailable
 from secure_rag.auth.policy import (
     Tuple,
@@ -307,7 +308,7 @@ def test_the_app_role_cannot_escape_row_level_security(
         " FROM pg_class WHERE relkind = 'r' AND relnamespace = 'public'::regnamespace"
         " AND relname <> 'alembic_version'"
     ).fetchall()
-    assert len(tables) >= 10
+    assert len(tables) >= 11
     for name, forced, table_owner in tables:
         assert forced, name
         assert table_owner != "secure_rag_app", name
@@ -372,6 +373,14 @@ def test_a_reused_connection_keeps_no_identity(
         with acting_as(single, "apex", principals=["tenant:apex"]) as connection:
             rows = connection.execute("SELECT id FROM documents").fetchall()
             assert [str(row[0]) for row in rows] == [theirs.id]
+        # Neither do the extra rights of an admin and an auditor.
+        record(single, "redwood", "redwood-hr-1", "sign_in", "allowed")
+        for manages, auditor, expected in ((["hr"], True, (1, 1)), ([], False, (0, 0))):
+            with acting_as(single, "redwood", manages=manages, auditor=auditor) as connection:
+                counts = connection.execute(
+                    "SELECT (SELECT count(*) FROM documents), (SELECT count(*) FROM audit_events)"
+                ).fetchone()
+                assert counts == expected
 
 
 def test_concurrent_users_never_see_each_others_rows(
