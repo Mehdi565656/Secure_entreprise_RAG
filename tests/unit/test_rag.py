@@ -51,8 +51,8 @@ def test_a_title_that_repeats_the_whole_text_is_shortened() -> None:
 
 def test_fusion_prefers_a_chunk_found_by_both_searches() -> None:
     a, b, c = chunk(), chunk(), chunk()
-    assert fuse([[a, b], [c, b]])[0] == b
-    assert fuse([[], []]) == []
+    assert fuse([a, b], [c, b])[0] == b
+    assert fuse([], []) == []
 
 
 def test_reranking_orders_by_score_and_reads_only_the_top() -> None:
@@ -60,15 +60,14 @@ def test_reranking_orders_by_score_and_reads_only_the_top() -> None:
     ranked = rerank("q", chunks, lambda _, texts: list(range(len(texts))))
     assert len(ranked) == search.RERANKED
     assert ranked[0] == chunks[search.RERANKED - 1]
+    same = [chunk(document=uuid4())] * 5
+    assert len(rerank("q", same, lambda _, texts: [0] * len(texts))) == search.MAX_PER_DOCUMENT
 
 
-def test_selection_limits_chunks_per_document_and_tokens() -> None:
-    document = uuid4()
-    same = [chunk(document=document) for _ in range(5)]
+def test_selection_limits_chunks_and_tokens() -> None:
     others = [chunk() for _ in range(10)]
-    chosen = select(same + others, lambda _: 1)
+    chosen = select(others, lambda _: 1)
     assert len(chosen) == search.MAX_CHUNKS
-    assert sum(c.document_id == document for c in chosen) == search.MAX_PER_DOCUMENT
     assert len(select(others, lambda _: search.CONTEXT_TOKENS // 2)) == 2
 
 

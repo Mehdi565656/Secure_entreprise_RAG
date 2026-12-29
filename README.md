@@ -21,6 +21,11 @@ You need Docker with Compose, [uv](https://docs.astral.sh/uv/), Git and, optiona
 | `make eval SYSTEM=B0 PROFILE=tiny` | `uv run --locked python -m evals.runners.run eval tiny --system B0` |
 | `make attack SYSTEM=B2 PROFILE=tiny` | `uv run --locked python -m evals.runners.attacks tiny --system B2` |
 | `make check PROFILE=tiny` | `uv run --locked python -m evals.runners.run check tiny` |
+| `make heldout SYSTEM=B2` | `uv run --locked python -m evals.runners.heldout search bench --system B2`<br>`uv run --locked python -m evals.runners.heldout answer bench --system B2`<br>`uv run --locked python -m evals.runners.attacks bench --system B2 --split held_out` |
+| `make judge SYSTEM=B2` | `uv run --locked python -m evals.runners.judge bench --system B2` |
+| `make filters` | `uv run --locked python -m evals.runners.filters bench` |
+| `make latency SYSTEM=B2` | `uv run --locked python -m evals.runners.heldout latency bench --system B2` |
+| `make report` | `uv run --locked python -m evals.report` |
 | `make test` | `uv run --locked pytest` |
 | `make test-security` | `uv run --locked pytest tests/security` |
 

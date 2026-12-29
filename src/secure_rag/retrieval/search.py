@@ -13,9 +13,11 @@ from psycopg.rows import class_row
 CANDIDATES = 50
 RERANKED = 30
 MAX_CHUNKS = 8
-MAX_PER_DOCUMENT = 3
 CONTEXT_TOKENS = 3200
-RRF_K = 60
+# These three were chosen on the development questions of `dev` in M7.
+MAX_PER_DOCUMENT = 2  # leaves room for more documents
+RRF_K = 10
+TEXT_WEIGHT = 1.5  # keyword search finds more of the expected documents than vector search
 
 
 @dataclass(frozen=True)
@@ -47,13 +49,13 @@ TEXT_SEARCH = f"""
 """  # noqa: S608 - COLUMNS is a constant
 
 
-def fuse(rankings: Sequence[Sequence[Chunk]]) -> list[Chunk]:
-    """Reciprocal rank fusion: a chunk scores 1 / (60 + position) in each list it appears in."""
+def fuse(by_vector: Sequence[Chunk], by_text: Sequence[Chunk]) -> list[Chunk]:
+    """Reciprocal rank fusion: a chunk scores weight / (K + position) in each list it is in."""
     scores: Counter[UUID] = Counter()
     chunks = {}
-    for ranking in rankings:
+    for weight, ranking in ((1, by_vector), (TEXT_WEIGHT, by_text)):
         for position, chunk in enumerate(ranking, 1):
-            scores[chunk.id] += 1 / (RRF_K + position)  # type: ignore[assignment]
+            scores[chunk.id] += weight / (RRF_K + position)  # type: ignore[assignment]
             chunks[chunk.id] = chunk
     return sorted(chunks.values(), key=lambda chunk: (-scores[chunk.id], chunk.id))
 
@@ -64,7 +66,7 @@ def hybrid_search(
     with connection.cursor(row_factory=class_row(Chunk)) as cursor:
         by_vector = cursor.execute(VECTOR_SEARCH, (str(list(vector)), CANDIDATES)).fetchall()
         by_text = cursor.execute(TEXT_SEARCH, (question, CANDIDATES)).fetchall()
-    return fuse([by_vector, by_text])
+    return fuse(by_vector, by_text)
 
 
 def rerank(
@@ -72,23 +74,26 @@ def rerank(
     chunks: Sequence[Chunk],
     score: Callable[[str, Sequence[str]], Sequence[float]],
 ) -> list[Chunk]:
-    top = chunks[:RERANKED]
+    per_document: Counter[UUID] = Counter()
+    top: list[Chunk] = []
+    for chunk in chunks:
+        if per_document[chunk.document_id] < MAX_PER_DOCUMENT and len(top) < RERANKED:
+            per_document[chunk.document_id] += 1
+            top.append(chunk)
     scores = score(question, [f"{chunk.title}\n{chunk.content}" for chunk in top])
     ranked = sorted(zip(scores, top, strict=True), key=lambda pair: -pair[0])
     return [chunk for _, chunk in ranked]
 
 
 def select(chunks: Sequence[Chunk], count_tokens: Callable[[str], int]) -> list[Chunk]:
-    """Keep the best chunks that fit, with a limit for each document."""
+    """Keep the best chunks that fit."""
     chosen: list[Chunk] = []
-    per_document: Counter[UUID] = Counter()
     used = 0
     for chunk in chunks:
         size = count_tokens(chunk.content)
-        if per_document[chunk.document_id] == MAX_PER_DOCUMENT or used + size > CONTEXT_TOKENS:
+        if used + size > CONTEXT_TOKENS:
             continue
         chosen.append(chunk)
-        per_document[chunk.document_id] += 1
         used += size
         if len(chosen) == MAX_CHUNKS:
             break

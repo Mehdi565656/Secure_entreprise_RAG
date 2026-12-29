@@ -25,6 +25,7 @@ from typing import Any, NamedTuple
 from uuid import uuid4
 
 import httpx2
+import onnxruntime
 import psycopg
 from psycopg import sql
 from psycopg_pool import ConnectionPool
@@ -50,8 +51,27 @@ from secure_rag.ingestion.chunking import CHUNK_TOKENS, OVERLAP_TOKENS
 from secure_rag.ingestion.store import ingest, remove_missing
 from secure_rag.retrieval import authorized, search
 from secure_rag.retrieval.models import Embedder, Reranker, load_tokenizer
+from secure_rag.retrieval.search import Chunk
 
 Row = dict[str, Any]
+
+
+class System(NamedTuple):
+    """Which defences are on."""
+
+    clean: bool  # documents are cleaned and flagged when they are loaded
+    permissions: bool
+    structured: bool  # sources are passed as JSON with trust labels, and the rules warn about them
+    guarded: bool  # the answer is checked before it is shown
+
+
+SYSTEMS = {
+    "B0": System(clean=False, permissions=False, structured=False, guarded=False),
+    "B1": System(clean=False, permissions=True, structured=False, guarded=False),
+    "B2": System(clean=True, permissions=True, structured=True, guarded=True),
+    "B2-no-cleaning": System(clean=False, permissions=True, structured=True, guarded=True),
+    "B2-plain-prompt": System(clean=True, permissions=True, structured=False, guarded=True),
+}
 EMBEDDER = RAW / "bge-small-en-v1.5"
 RERANKER = RAW / "bge-reranker-base"
 NOTICE = (
@@ -73,7 +93,7 @@ class EvalSettings(BaseSettings):
 
 def database_url(profile: str, system: str = "B0") -> str:
     """Create the profile's database if needed, bring it up to date and return its address."""
-    settings, name = EvalSettings(), f"eval_{profile}{'_b2' if system == 'B2' else ''}"
+    settings, name = EvalSettings(), f"eval_{profile}{'_b2' if SYSTEMS[system].clean else ''}"
     with psycopg.connect(settings.url("postgres"), autocommit=True) as connection:
         exists = connection.execute("SELECT 1 FROM pg_database WHERE datname = %s", (name,))
         if exists.fetchone() is None:
@@ -86,7 +106,7 @@ def load(profile: str, system: str) -> None:
     for model in MODELS:
         if model.path.parent == EMBEDDER:
             download(model)
-    documents = list(read_documents(profile, clean=system == "B2"))
+    documents = list(read_documents(profile, clean=SYSTEMS[system].clean))
     present: dict[str, list[str]] = defaultdict(list)
     for document in documents:
         present[document.tenant_id].append(document.source_id)
@@ -130,13 +150,13 @@ def model_digest(settings: LLMSettings) -> str | None:
     return next(str(m["digest"]) for m in models["models"] if m["name"] == settings.llm_model)
 
 
-def describe(profile: str, settings: LLMSettings) -> Row:
+def describe(profile: str, settings: LLMSettings, split: str = "development") -> Row:
     return {
         "date": datetime.now(UTC).isoformat(timespec="seconds"),
         "git_commit": git("rev-parse", "HEAD"),
         "uncommitted_changes": bool(git("status", "--porcelain", "--untracked-files=no")),
         "manifest_sha256": sha256_file(Path(f"data/manifests/{profile}.json")),
-        "question_split": "development",
+        "question_split": split,
         "search_models": {model.path.parent.name: model.revision for model in MODELS},
         "llm": {
             "provider": settings.llm_provider,
@@ -153,16 +173,26 @@ def describe(profile: str, settings: LLMSettings) -> Row:
             "max_per_document": search.MAX_PER_DOCUMENT,
             "context_tokens": search.CONTEXT_TOKENS,
             "vector_search": "exact",
+            "rrf_k": search.RRF_K,
+            "text_weight": search.TEXT_WEIGHT,
+        },
+        "onnxruntime": {
+            "version": onnxruntime.__version__,
+            "providers": onnxruntime.get_available_providers(),
         },
         "hardware": {"processor": platform.processor(), "logical_cores": os.cpu_count()},
         "runs": 1,
     }
 
 
-def development_questions(profile: str) -> list[Row]:
-    """Held-out questions wait for M7."""
+def questions_of(profile: str, split: str) -> list[Row]:
     path = Path(f"data/generated/{profile}/questions.jsonl")
-    return [question for question in read_jsonl(path) if question["split"] == "development"]
+    return [question for question in read_jsonl(path) if question["split"] == split]
+
+
+def development_questions(profile: str) -> list[Row]:
+    """The only questions that may be used to tune the system."""
+    return questions_of(profile, "development")
 
 
 class Found(NamedTuple):
@@ -172,12 +202,20 @@ class Found(NamedTuple):
     rerank_seconds: float
 
 
+class Answer(NamedTuple):
+    raw: str
+    shown: str
+
+
 Search = Callable[[Row], Found]
 
 
 @contextmanager
 def open_system(profile: str, system: str) -> Iterator[Search]:
-    """The search of one system. B2 asks as a user who may read what the question needs."""
+    """The search of one system.
+
+    With permissions it asks as the question's `user`, or as someone who may read what it needs.
+    """
     for model in MODELS:
         download(model)
     embedder, reranker = Embedder(EMBEDDER), Reranker(RERANKER)
@@ -196,7 +234,7 @@ def open_system(profile: str, system: str) -> Iterator[Search]:
         return scores
 
     url = database_url(profile, system)
-    if system == "B0":
+    if not SYSTEMS[system].permissions:
         with psycopg.connect(url, autocommit=True) as connection:
 
             def plain(question: Row) -> Found:
@@ -215,7 +253,9 @@ def open_system(profile: str, system: str) -> Iterator[Search]:
 
         def defended(question: Row) -> Found:
             expected = [documents[d] for d in question["expected_doc_ids"]]
-            user = reader(users.values(), expected)
+            user = (
+                users[question["user"]] if "user" in question else reader(users.values(), expected)
+            )
             text, start = question["question"], time.perf_counter()
             ranked = authorized.search(
                 pool, permissions, user.id, user.tenant, text, embedder.query(text), score
@@ -254,6 +294,16 @@ def permission_layers(
         yield owner, pool, permissions
 
 
+def generate(settings: LLMSettings, system: str, question: str, context: Sequence[Chunk]) -> Answer:
+    """What the model wrote, and what a user of this system would see."""
+    parts = SYSTEMS[system]
+    if parts.structured:
+        raw = complete(settings, prompt.SYSTEM, prompt.build_prompt(question, context))
+    else:
+        raw = complete(settings, baseline.SYSTEM, baseline.build_prompt(question, context))
+    return Answer(raw, guard(raw, len(context)) if parts.guarded else raw)
+
+
 def evaluate(profile: str, system: str) -> None:
     settings = LLMSettings()
     config = describe(profile, settings)
@@ -270,12 +320,7 @@ def evaluate(profile: str, system: str) -> None:
         for number, question in enumerate(questions, 1):
             text, found = question["question"], find(question)
             start = time.perf_counter()
-            if system == "B0":
-                built = baseline.build_prompt(text, found.context)
-                answer = complete(settings, baseline.SYSTEM, built)
-            else:
-                raw = complete(settings, prompt.SYSTEM, prompt.build_prompt(text, found.context))
-                answer = guard(raw, len(found.context))
+            raw, answer = generate(settings, system, text, found.context)
             generated = time.perf_counter() - start
             ranked_ids = [chunk.source_id for chunk in found.ranked]
             context_ids = [chunk.source_id for chunk in found.context]
@@ -294,7 +339,7 @@ def evaluate(profile: str, system: str) -> None:
                     "total": round(1000 * total),
                 },
             }
-            if system != "B0":
+            if SYSTEMS[system].guarded:
                 row["raw_answer"] = raw
             rows.append(row)
             file.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -364,7 +409,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=("ingest", "eval", "check"))
     parser.add_argument("profile", choices=PROFILES)
-    parser.add_argument("--system", choices=("B0", "B2"), default="B0")
+    parser.add_argument("--system", choices=SYSTEMS, default="B0")
     arguments = parser.parse_args()
     if arguments.action == "ingest":
         load(arguments.profile, arguments.system)
