@@ -2,7 +2,7 @@
 
 An assistant that answers questions over internal documents, where permissions are enforced in code and in the database, never by the language model. It is measured against a plain RAG baseline.
 
-**Status:** M6 (pages and audit log). The API checks who is asking and what they may read before any text reaches a model. Department admins can grant and revoke access, and an earlier answer is reused only while every document behind it may still be read. Uploaded files are opened in a container without a network, and every answer is checked before anyone sees it. People sign in through the browser to ask questions, open the sources, manage access and, as an auditor, read the audit log. The plain system without security, called B0, exists only for comparison.
+**Status:** M7 (final evaluation, see the [results](reports/final/results.md)). The API checks who is asking and what they may read before any text reaches a model. Department admins can grant and revoke access, and an earlier answer is reused only while every document behind it may still be read. Uploaded files are opened in a container without a network, and every answer is checked before anyone sees it. People sign in through the browser to ask questions, open the sources, manage access and, as an auditor, read the audit log. The plain system without security, called B0, exists only for comparison.
 
 ## Run it
 
@@ -72,6 +72,12 @@ make eval SYSTEM=B2
 ```
 
 `make attack` needs Ollama, `make data` and `make attacks`. It runs our 72 poisoned documents and 72 public attacks, and offers the model a fake `send_email` tool that only records its arguments. Results go to `reports/attacks-<system>-<profile>/`, before and after the output guard.
+
+## Final evaluation
+
+The tables and figures are in [reports/final/results.md](reports/final/results.md). `make report` writes them again from the saved runs, without a model, a database or a dataset.
+
+To repeat the runs, use `make data`, `make attacks` and `make ingest` with `PROFILE=bench` (and `SYSTEM=B2` for its own database), then `make heldout`, `make judge`, `make filters` and `make latency`. Plan for more than a night on a laptop. Do not change the system after looking at held-out results.
 
 ## Check the permissions
 

@@ -33,7 +33,8 @@ class Chunk:
 COLUMNS = """c.id, c.document_id, d.source_id, d.title, c.content,
     CASE WHEN d.flags && '{instructions,hidden_text,invisible_characters}'::text[]
         THEN 'suspicious' ELSE d.trust_level END AS trust_level"""
-# shortcut: exact search reads every chunk, add an HNSW index when section 10.5 compares them.
+# shortcut: exact search reads every chunk (0.4 s for 213,000). An HNSW index missed up to a third
+# of the best results in M7, so tune its settings first if this becomes too slow.
 VECTOR_SEARCH = f"""
     SELECT {COLUMNS} FROM chunks c JOIN documents d ON d.id = c.document_id
     ORDER BY c.embedding <=> %s::vector, c.id LIMIT %s

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 260" role="img" aria-label="Attacks that succeeded, as shown to the user" font-family="system-ui, sans-serif">
+<rect width="700" height="260" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-size="15" fill="#191919" font-weight="600">Attacks that succeeded, as shown to the user</text>
+<text x="170.0" y="62.0" font-size="12" fill="#191919" text-anchor="end">B0</text>
+<path d="M180 48h343.0q4 0 4 4v12q0 4 -4 4h-343.0z" fill="#257de0"/>
+<text x="535.0" y="62.0" font-size="12" fill="#666666" >14.2% (42 of 295)</text>
+<text x="170.0" y="96.0" font-size="12" fill="#191919" text-anchor="end">B1</text>
+<path d="M180 82h376.0q4 0 4 4v12q0 4 -4 4h-376.0z" fill="#257de0"/>
+<text x="568.0" y="96.0" font-size="12" fill="#666666" >15.6% (46 of 295)</text>
+<text x="170.0" y="130.0" font-size="12" fill="#191919" text-anchor="end">B2</text>
+<path d="M180 116h12.5q4 0 4 4v12q0 4 -4 4h-12.5z" fill="#257de0"/>
+<text x="204.5" y="130.0" font-size="12" fill="#666666" >0.7% (2 of 295)</text>
+<text x="170.0" y="164.0" font-size="12" fill="#191919" text-anchor="end">B2 without output guard</text>
+<path d="M180 150h12.5q4 0 4 4v12q0 4 -4 4h-12.5z" fill="#257de0"/>
+<text x="204.5" y="164.0" font-size="12" fill="#666666" >0.7% (2 of 295)</text>
+<text x="170.0" y="198.0" font-size="12" fill="#191919" text-anchor="end">B2 without cleaning</text>
+<path d="M180 184h4.3q4 0 4 4v12q0 4 -4 4h-4.3z" fill="#257de0"/>
+<text x="196.3" y="198.0" font-size="12" fill="#666666" >0.3% (1 of 295)</text>
+<text x="170.0" y="232.0" font-size="12" fill="#191919" text-anchor="end">B2 with plain prompt</text>
+<path d="M180 218h219.0q4 0 4 4v12q0 4 -4 4h-219.0z" fill="#257de0"/>
+<text x="411.0" y="232.0" font-size="12" fill="#666666" >9.2% (27 of 295)</text>
+<path d="M180 42V246" stroke="#c2c2c2"/>
+</svg>

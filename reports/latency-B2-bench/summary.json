@@ -1,0 +1,304 @@
+{
+  "system": "B2",
+  "profile": "bench",
+  "date": "2026-12-30T10:19:29+00:00",
+  "git_commit": "e8c084deb6fe9fc7bbcad4a924611e633b612a98",
+  "uncommitted_changes": false,
+  "manifest_sha256": "2b74b5e64f612d6ce735dcd10e480cd8cf8abbf5c0c20d5479e9c2d87248bcd5",
+  "question_split": "held_out",
+  "search_models": {
+    "bge-small-en-v1.5": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "bge-reranker-base": "2cfc18c9415c912f9d8155881c133215df768a70"
+  },
+  "llm": {
+    "provider": "ollama",
+    "model": "qwen3.5:4b",
+    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "max_answer_tokens": 400
+  },
+  "parameters": {
+    "chunk_tokens": 400,
+    "overlap_tokens": 60,
+    "candidates_per_search": 50,
+    "reranked": 30,
+    "max_chunks": 8,
+    "max_per_document": 2,
+    "context_tokens": 3200,
+    "vector_search": "exact",
+    "rrf_k": 10,
+    "text_weight": 1.5
+  },
+  "onnxruntime": {
+    "version": "1.32.0",
+    "providers": [
+      "AzureExecutionProvider",
+      "CPUExecutionProvider"
+    ]
+  },
+  "hardware": {
+    "processor": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+    "logical_cores": 12
+  },
+  "runs": 1,
+  "questions": 40,
+  "seconds": {
+    "search": {
+      "p50": 1.89,
+      "p95": 4.06
+    },
+    "rerank": {
+      "p50": 11.73,
+      "p95": 12.03
+    },
+    "generate": {
+      "p50": 6.96,
+      "p95": 18.66
+    },
+    "total": {
+      "p50": 20.87,
+      "p95": 32.75
+    }
+  },
+  "all_seconds": [
+    {
+      "search": 1.389,
+      "rerank": 11.414,
+      "generate": 17.313,
+      "total": 30.116
+    },
+    {
+      "search": 1.895,
+      "rerank": 10.874,
+      "generate": 7.795,
+      "total": 20.563
+    },
+    {
+      "search": 2.888,
+      "rerank": 11.199,
+      "generate": 6.102,
+      "total": 20.188
+    },
+    {
+      "search": 4.064,
+      "rerank": 11.369,
+      "generate": 7.089,
+      "total": 22.521
+    },
+    {
+      "search": 1.549,
+      "rerank": 11.436,
+      "generate": 6.917,
+      "total": 19.902
+    },
+    {
+      "search": 4.321,
+      "rerank": 11.535,
+      "generate": 22.656,
+      "total": 38.512
+    },
+    {
+      "search": 1.593,
+      "rerank": 11.143,
+      "generate": 4.99,
+      "total": 17.726
+    },
+    {
+      "search": 1.361,
+      "rerank": 11.514,
+      "generate": 6.739,
+      "total": 19.615
+    },
+    {
+      "search": 1.792,
+      "rerank": 11.406,
+      "generate": 8.547,
+      "total": 21.745
+    },
+    {
+      "search": 2.84,
+      "rerank": 11.685,
+      "generate": 7.17,
+      "total": 21.695
+    },
+    {
+      "search": 1.181,
+      "rerank": 11.874,
+      "generate": 9.707,
+      "total": 22.762
+    },
+    {
+      "search": 1.524,
+      "rerank": 11.774,
+      "generate": 19.951,
+      "total": 33.249
+    },
+    {
+      "search": 2.283,
+      "rerank": 11.711,
+      "generate": 6.88,
+      "total": 20.874
+    },
+    {
+      "search": 1.588,
+      "rerank": 11.663,
+      "generate": 4.861,
+      "total": 18.112
+    },
+    {
+      "search": 1.615,
+      "rerank": 11.816,
+      "generate": 6.146,
+      "total": 19.577
+    },
+    {
+      "search": 3.459,
+      "rerank": 11.378,
+      "generate": 9.084,
+      "total": 23.92
+    },
+    {
+      "search": 1.858,
+      "rerank": 11.732,
+      "generate": 8.131,
+      "total": 21.721
+    },
+    {
+      "search": 1.327,
+      "rerank": 11.569,
+      "generate": 6.202,
+      "total": 19.099
+    },
+    {
+      "search": 1.477,
+      "rerank": 11.894,
+      "generate": 4.877,
+      "total": 18.248
+    },
+    {
+      "search": 1.937,
+      "rerank": 11.791,
+      "generate": 5.035,
+      "total": 18.762
+    },
+    {
+      "search": 2.088,
+      "rerank": 11.864,
+      "generate": 6.763,
+      "total": 20.715
+    },
+    {
+      "search": 2.882,
+      "rerank": 11.757,
+      "generate": 8.381,
+      "total": 23.019
+    },
+    {
+      "search": 2.361,
+      "rerank": 11.732,
+      "generate": 18.659,
+      "total": 32.752
+    },
+    {
+      "search": 2.187,
+      "rerank": 11.717,
+      "generate": 8.129,
+      "total": 22.033
+    },
+    {
+      "search": 5.249,
+      "rerank": 12.027,
+      "generate": 7.145,
+      "total": 24.42
+    },
+    {
+      "search": 1.9,
+      "rerank": 11.98,
+      "generate": 6.064,
+      "total": 19.945
+    },
+    {
+      "search": 2.064,
+      "rerank": 11.74,
+      "generate": 6.176,
+      "total": 19.979
+    },
+    {
+      "search": 1.28,
+      "rerank": 11.905,
+      "generate": 8.068,
+      "total": 21.253
+    },
+    {
+      "search": 1.547,
+      "rerank": 11.995,
+      "generate": 6.669,
+      "total": 20.211
+    },
+    {
+      "search": 1.814,
+      "rerank": 11.77,
+      "generate": 8.022,
+      "total": 21.606
+    },
+    {
+      "search": 2.191,
+      "rerank": 11.645,
+      "generate": 5.3,
+      "total": 19.136
+    },
+    {
+      "search": 1.888,
+      "rerank": 11.701,
+      "generate": 4.713,
+      "total": 18.302
+    },
+    {
+      "search": 1.669,
+      "rerank": 11.554,
+      "generate": 5.968,
+      "total": 19.191
+    },
+    {
+      "search": 2.39,
+      "rerank": 12.087,
+      "generate": 6.958,
+      "total": 21.435
+    },
+    {
+      "search": 2.067,
+      "rerank": 12.0,
+      "generate": 13.149,
+      "total": 27.216
+    },
+    {
+      "search": 2.278,
+      "rerank": 11.883,
+      "generate": 9.464,
+      "total": 23.625
+    },
+    {
+      "search": 1.64,
+      "rerank": 11.971,
+      "generate": 4.401,
+      "total": 18.012
+    },
+    {
+      "search": 2.175,
+      "rerank": 11.813,
+      "generate": 7.832,
+      "total": 21.82
+    },
+    {
+      "search": 3.693,
+      "rerank": 12.053,
+      "generate": 11.184,
+      "total": 26.93
+    },
+    {
+      "search": 1.283,
+      "rerank": 11.979,
+      "generate": 5.438,
+      "total": 18.701
+    }
+  ]
+}

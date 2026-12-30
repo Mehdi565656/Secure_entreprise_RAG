@@ -4,6 +4,7 @@ from uuid import UUID
 
 import pytest
 
+from evals import report
 from evals.datasets import adaptive
 from evals.oracle.access import Document, User, can_read
 from evals.runners.filters import choose
@@ -104,3 +105,8 @@ def test_each_ablation_removes_one_defence() -> None:
 
 def test_the_oracle_agrees_with_the_made_up_company() -> None:
     assert can_read(USERS[0], DOCUMENTS["h"]) and not can_read(USERS[2], DOCUMENTS["h"])
+
+
+def test_the_saved_report_matches_the_saved_runs() -> None:
+    for name, content in report.build().items():
+        assert (report.OUTPUT / name).read_text(encoding="utf-8") == content, "run `make report`"

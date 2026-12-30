@@ -2,7 +2,7 @@
 
 Expands section 2 of `SECURE_RAG_PLAN.md`. S and F numbers refer to that file.
 
-**Status at M6:** the controls for T1 to T10 are built and tested. The "Milestone" column shows when each one arrived.
+**Status at M7:** the controls for T1 to T10 are built and tested. The final attack and permission results are in `reports/final/results.md`. The "Milestone" column shows when each one arrived.
 
 ## What we protect
 
@@ -66,6 +66,7 @@ If the parser or the ingestion worker stops, uploads wait. Questions still work.
 ## Accepted risks
 
 - The detector of instructions is a list of patterns. On the development attacks it recognizes 45 of 200 from LLMail-Inject and none of 75 from BIPIA, and it flags about 1% of normal documents. It only lowers the trust label. The defences that hold without it are permissions, a model without tools, and the output guard.
+- The full system still followed 2 of 295 held-out attacks, both from the 24 written against these defences. One answer repeated a planted code, the other a planted address as plain text. Neither revealed forbidden text.
 - The output guard cannot tell that a well-formed answer with a valid citation is false. A poisoned document can still mislead its reader.
 - Invisible text in a PDF is not detected. Scanned files use it for a good reason.
 - Personal data is found by patterns only, so names are not labelled.

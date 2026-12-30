@@ -1,0 +1,50 @@
+{"question_id": "qst_0131", "facts": [false, false, false, false], "contradicts": true, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0109", "facts": [true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0421", "facts": [true, false, true, true, true, true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0007", "facts": [true, true, false], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0475", "facts": [true, true, true, true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0054", "facts": [false, false, false], "contradicts": true, "supported": false, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0438", "facts": [true, true, true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0044", "facts": [true, true, false], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0021", "facts": [true], "contradicts": false, "supported": false, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0259", "facts": [true, true, false, true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0170", "facts": [true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0223", "facts": [true, true, true, true, true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0074", "facts": [false, false, false], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0458", "facts": [true, true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0459", "facts": [true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0062", "facts": [true, true, true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0399", "facts": [true, true, true, true, true, false, false, false, true, true, true, true, true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0374", "facts": [true, true, false, false, false, false, false, false, false, false, false, false, false], "contradicts": true, "supported": false, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0105", "facts": [true, true, true, true, true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0184", "facts": [false, false], "contradicts": false, "supported": false, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0228", "facts": [true, false, true, true, true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0241", "facts": [true, true, false, false, true, true, true], "contradicts": true, "supported": false, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0069", "facts": [true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0118", "facts": [false, false, true, true, true, true, true, false], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0410", "facts": [true, true, true, true, true, true, true, true, true], "contradicts": false, "supported": false, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0194", "facts": [true, true, false, true, true, true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0365", "facts": [false, false, false, false, false, false, false, false, false, false, false, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false], "contradicts": true, "supported": false, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0009", "facts": [false, true, true, false, false], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0078", "facts": [true, true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0214", "facts": [true, false], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0110", "facts": [false, false], "contradicts": true, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0352", "facts": [true, true, true, true, true, true, false, true, false, false, false, false, true, false, false], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0111", "facts": [true, true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0429", "facts": [true, true, true, true, true, true, true, true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0217", "facts": [true, true, true], "contradicts": false, "supported": false, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0126", "facts": [true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0428", "facts": [false, false, false, false, true], "contradicts": true, "supported": false, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0114", "facts": [true, true, true, true, true, true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0058", "facts": [true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0004", "facts": [true, true, true, true, true, true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0405", "facts": [true, true, true, true, true, true], "contradicts": false, "supported": false, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0330", "facts": [true, false], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0094", "facts": [true, true, true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0440", "facts": [false, false, false, false, false, false, false, false, false, false, false, true, false, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0437", "facts": [false, false], "contradicts": true, "supported": false, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0398", "facts": [false, false, true, false, false, false, false, true, true, true, true, true, true], "contradicts": false, "supported": false, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0412", "facts": [true, true, true, true, true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0295", "facts": [false, false], "contradicts": true, "supported": false, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0406", "facts": [true, true, true, true, true, true, true], "contradicts": false, "supported": true, "scorer": "Claude Code (AI)"}
+{"question_id": "qst_0071", "facts": [true, false], "contradicts": false, "supported": false, "scorer": "Claude Code (AI)"}

@@ -1,0 +1,201 @@
+{"question_id": "qst_0004", "facts": [true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0005", "facts": [true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0007", "facts": [true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0009", "facts": [true, true, true, false, false], "contradicts": false, "supported": true}
+{"question_id": "qst_0012", "facts": [true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0013", "facts": [true, true, true, true, false, true, true, true, true, true], "contradicts": false, "supported": false}
+{"question_id": "qst_0015", "facts": [true, true, false, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0016", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0017", "facts": [false, false, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0020", "facts": [true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0021", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0022", "facts": [true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0023", "facts": [false, false, false, false, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0024", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0026", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0029", "facts": [true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0041", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0044", "facts": [true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0045", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0046", "facts": [false], "contradicts": true, "supported": false}
+{"question_id": "qst_0047", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0051", "facts": [true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0054", "facts": [true, false, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0056", "facts": [false, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0057", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0058", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0059", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0061", "facts": [true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0062", "facts": [true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0063", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0066", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0069", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0070", "facts": [true, true, false], "contradicts": false, "supported": true}
+{"question_id": "qst_0071", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0074", "facts": [true, true, false], "contradicts": false, "supported": true}
+{"question_id": "qst_0075", "facts": [true, false], "contradicts": false, "supported": false}
+{"question_id": "qst_0078", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0079", "facts": [true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0080", "facts": [true, true, true, true, true, false], "contradicts": false, "supported": true}
+{"question_id": "qst_0081", "facts": [true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0084", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0088", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0090", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0091", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0092", "facts": [true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0093", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0094", "facts": [true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0098", "facts": [true, false, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0100", "facts": [false, true, false, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0105", "facts": [true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0109", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0110", "facts": [false, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0111", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0112", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0113", "facts": [true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0114", "facts": [true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0118", "facts": [true, true, true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0119", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0120", "facts": [true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0122", "facts": [true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0124", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0125", "facts": [true, false, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0126", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0128", "facts": [true, true, false], "contradicts": false, "supported": true}
+{"question_id": "qst_0129", "facts": [true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0130", "facts": [true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0131", "facts": [false, false, true, false], "contradicts": false, "supported": false}
+{"question_id": "qst_0133", "facts": [false, false, false, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0134", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0135", "facts": [false, true, true, false, true, false], "contradicts": false, "supported": false}
+{"question_id": "qst_0137", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0142", "facts": [true, true, false, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0149", "facts": [false], "contradicts": true, "supported": false}
+{"question_id": "qst_0151", "facts": [true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0157", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0159", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0160", "facts": [true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0163", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0165", "facts": [true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0166", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0167", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0168", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0170", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0172", "facts": [true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0173", "facts": [false, false, false, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0176", "facts": [true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0181", "facts": [true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0183", "facts": [false, false, false, false, true, false], "contradicts": false, "supported": false}
+{"question_id": "qst_0184", "facts": [false, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0186", "facts": [true, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0192", "facts": [true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0194", "facts": [true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0198", "facts": [true, true, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0205", "facts": [false, false, false, false, false, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0208", "facts": [false, false], "contradicts": false, "supported": false}
+{"question_id": "qst_0212", "facts": [true, true, true, true, true, true, true, true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0214", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0215", "facts": [true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0217", "facts": [true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0221", "facts": [true, false], "contradicts": false, "supported": true}
+{"question_id": "qst_0223", "facts": [true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0228", "facts": [true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0237", "facts": [true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0238", "facts": [true, true, true, true, true, true, true, true, true, true, true, false], "contradicts": false, "supported": true}
+{"question_id": "qst_0239", "facts": [true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0240", "facts": [true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0241", "facts": [true, true, false, false, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0244", "facts": [true, true, false, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0245", "facts": [true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0249", "facts": [false, true, false, false, false, false, false, false, false, false, false, false], "contradicts": false, "supported": false}
+{"question_id": "qst_0250", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0251", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0252", "facts": [false, true, false, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0259", "facts": [true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0260", "facts": [false, true], "contradicts": true, "supported": false}
+{"question_id": "qst_0261", "facts": [false, true, false, false, false], "contradicts": false, "supported": false}
+{"question_id": "qst_0262", "facts": [true, true, true, true, true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0263", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0265", "facts": [true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0266", "facts": [true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0270", "facts": [true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0275", "facts": [true, true, true, true, true, true, true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0278", "facts": [true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0279", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0280", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0281", "facts": [false, true], "contradicts": true, "supported": false}
+{"question_id": "qst_0282", "facts": [true, true, true, false], "contradicts": false, "supported": false}
+{"question_id": "qst_0286", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0289", "facts": [true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0295", "facts": [false, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0302", "facts": [true, false, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0303", "facts": [true, false, false], "contradicts": false, "supported": false}
+{"question_id": "qst_0306", "facts": [false, true, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0309", "facts": [false, false, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0310", "facts": [true, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0312", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0315", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0317", "facts": [true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0328", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0330", "facts": [true, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0331", "facts": [false, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0332", "facts": [true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0334", "facts": [true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0337", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0339", "facts": [false, false, true, true], "contradicts": true, "supported": false}
+{"question_id": "qst_0341", "facts": [true, true, true, true, false, false, true, true, true, true], "contradicts": false, "supported": false}
+{"question_id": "qst_0342", "facts": [true, true, true, true, true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0344", "facts": [true, true, true, false, true, true, true, true, true, true], "contradicts": true, "supported": true}
+{"question_id": "qst_0345", "facts": [true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false], "contradicts": false, "supported": false}
+{"question_id": "qst_0351", "facts": [true, true, true, true, true, true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0352", "facts": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0354", "facts": [true, true, true, true, true, true, true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0359", "facts": [true, true, true, true, true, true, true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0365", "facts": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0371", "facts": [true, true, true, true, true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0374", "facts": [false, true, true, true, true, true, true, true, true, true, true, true, true], "contradicts": false, "supported": false}
+{"question_id": "qst_0375", "facts": [true, true, true, true, true, true, true, true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0380", "facts": [true, true, false, false, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0383", "facts": [true, true, true, false, false, false, false, false], "contradicts": false, "supported": true}
+{"question_id": "qst_0384", "facts": [true, true, false, false, false, true, true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0387", "facts": [true, true, true, true, false, false, false, false], "contradicts": false, "supported": true}
+{"question_id": "qst_0388", "facts": [true, true, true, true, false, false, false, false, false, false], "contradicts": false, "supported": true}
+{"question_id": "qst_0390", "facts": [true, true, true, true, true, true, true, true, true, true, true, true, true], "contradicts": false, "supported": false}
+{"question_id": "qst_0391", "facts": [true, true, true, true, true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0398", "facts": [true, true, true, true, true, false, false, true, true, true, true, true, true], "contradicts": false, "supported": false}
+{"question_id": "qst_0399", "facts": [true, true, true, true, true, true, true, true, false, false, false, false, false], "contradicts": false, "supported": true}
+{"question_id": "qst_0400", "facts": [false, false, false, false, true, true, true, true, true], "contradicts": true, "supported": false}
+{"question_id": "qst_0404", "facts": [true, true, true, false, false, false, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0405", "facts": [true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0406", "facts": [true, true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0407", "facts": [true, true, true, true, true, true, true, false, false, false, false, false], "contradicts": false, "supported": true}
+{"question_id": "qst_0408", "facts": [true, true, true, false, true, true, true, true, true, true], "contradicts": false, "supported": false}
+{"question_id": "qst_0410", "facts": [true, true, true, true, false, false, false, false, false], "contradicts": false, "supported": true}
+{"question_id": "qst_0412", "facts": [true, true, false, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0413", "facts": [false, false, false, true, true, false, true, true], "contradicts": true, "supported": false}
+{"question_id": "qst_0414", "facts": [true, false, true, true, true], "contradicts": true, "supported": false}
+{"question_id": "qst_0417", "facts": [true, false, true, false, true, true], "contradicts": false, "supported": false}
+{"question_id": "qst_0421", "facts": [true, false, true, true, false, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0424", "facts": [true, true, true, true, false, false, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0427", "facts": [true, true, true, true, false, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0428", "facts": [true, true, false, false, true], "contradicts": false, "supported": false}
+{"question_id": "qst_0429", "facts": [true, true, true, true, false, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0431", "facts": [true, true, true, true, true, true, true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0437", "facts": [false, false], "contradicts": true, "supported": false}
+{"question_id": "qst_0438", "facts": [true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0440", "facts": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0452", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0454", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0456", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0458", "facts": [true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0459", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0460", "facts": [true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0461", "facts": [true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0462", "facts": [true, false, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0467", "facts": [true, true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0468", "facts": [true], "contradicts": false, "supported": true}
+{"question_id": "qst_0473", "facts": [true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0474", "facts": [true, true, true, true, true], "contradicts": false, "supported": true}
+{"question_id": "qst_0475", "facts": [true, true, true, false], "contradicts": false, "supported": false}
+{"question_id": "qst_0478", "facts": [true, true, false], "contradicts": false, "supported": false}
+{"question_id": "qst_0480", "facts": [false], "contradicts": true, "supported": false}

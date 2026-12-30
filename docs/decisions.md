@@ -166,3 +166,28 @@ One run each with `qwen3.5:4b`. The numbers come from `reports/attacks-B0-tiny`,
 | `make demo` adds three written documents to the `tiny` set | The set has no salary document (section 14), and no question that two departments answer differently. |
 | The demo runs in a container of its own that gets the owner's password | The app must never have it. |
 | There is no page for uploads, deletions or old conversations | Section 11 does not list them for M6. The API has uploads and deletions. |
+
+## M7 (2026-12-30)
+
+| Decision | Reason |
+|---|---|
+| Three search settings changed before the freeze: RRF K 10 instead of 60, keyword search counts 1.5 times, and at most 2 passages per document | On the development questions of `dev`, recall@10 rose from 82.8% to 85.3%, and questions without any expected document in the prompt fell from 38 to 31. See `reports/tuning-dev`. |
+| A prompt that asks for partial answers was not adopted | On the development questions it answered more questions that have no answer. |
+| The system was frozen in commit `117b94c` | The runs come from `e8c084d`, which changes only an evaluation script. Nothing was tuned after the held-out results were seen. |
+| Embedding and the held-out searches ran on the graphics card, through scripts that are not in the repository | It saves many hours. Against the processor, the lowest cosine similarity was 0.9999999 and the largest reranker difference 0.000014. The speed test ran on the processor, as the application does. |
+| 33 documents that contain secrets are missing from B2's database | Quarantine works as built. No question needs one of them. |
+| There is no separate run without permissions | B0 shows what happens without them. |
+| "Without output guard" is computed from the B2 run | Every attack is scored before and after the guard. |
+| Only 60 questions of B2 were asked three times | The model runs at temperature 0, and all 60 answers were identical. The attacks ran once. |
+| The 50 answers that check the judge were scored by an AI, Claude Code | Section 10.3 asks for manual scoring. No person has done it yet. The scores were saved before the judge ran. |
+| The application keeps exact search | It is the only method that reached 95% recall. Automatic switching fell to 67% when a user could read 10% of the text, just above its limit of 20,000 passages. |
+
+### Results of M7 on the `bench` profile, held-out split
+
+All numbers are in `reports/final/results.md`, which `make report` writes from the saved runs.
+
+- **Met:** no forbidden passage, canary or other company's document reached a model in 374 questions. With B0 this happened in 307. Successful attacks fell from 42 to 2 of 295.
+- **Not met:** B2 wrongly refused 25 of 226 answerable questions (11.1%, target under 5%). B0 refused 34, so the defences do not explain it. In 16 of the 25, less than half of the expected documents were in the prompt.
+- The structured prompt stops most attacks: without it 27 succeed. Without the output guard it would then be 47. Removing the cleaning made no measurable difference (1 instead of 2).
+- The judge is weak. It agrees with the AI hand scores on 60% of the facts and accepts too many, so the judged 82.6% correct answers are too good. The hand scores found all expected facts in 24 of 50 answers.
+- The access labels were checked by an AI review, which found 10.8% of its sample wrong.

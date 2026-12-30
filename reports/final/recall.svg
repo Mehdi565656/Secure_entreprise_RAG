@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 388" role="img" aria-label="Share of the true best 10 that each search finds" font-family="system-ui, sans-serif">
+<rect width="800" height="388" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-size="15" fill="#191919" font-weight="600">Share of the true best 10 that each search finds</text>
+<path d="M16.0 47h18" stroke="#257de0" stroke-width="2"/>
+<circle cx="25.0" cy="47" r="4" fill="#257de0"/>
+<text x="40.0" y="51.0" font-size="12" fill="#666666" >Exact search</text>
+<path d="M166.0 47h18" stroke="#f47230" stroke-width="2"/>
+<circle cx="175.0" cy="47" r="4" fill="#f47230"/>
+<text x="190.0" y="51.0" font-size="12" fill="#666666" >Index, default</text>
+<path d="M316.0 47h18" stroke="#00b894" stroke-width="2"/>
+<circle cx="325.0" cy="47" r="4" fill="#00b894"/>
+<text x="340.0" y="51.0" font-size="12" fill="#666666" >Index, iterative</text>
+<path d="M466.0 47h18" stroke="#f2a600" stroke-width="2"/>
+<circle cx="475.0" cy="47" r="4" fill="#f2a600"/>
+<text x="490.0" y="51.0" font-size="12" fill="#666666" >Automatic</text>
+<text x="64.0" y="80.0" font-size="13" fill="#191919" >Readable text chosen at random</text>
+<path d="M64 330.0h310" stroke="#e7e7e7"/>
+<text x="56.0" y="334.0" font-size="11" fill="#666666" text-anchor="end">0%</text>
+<path d="M64 272.5h310" stroke="#e7e7e7"/>
+<text x="56.0" y="276.5" font-size="11" fill="#666666" text-anchor="end">25%</text>
+<path d="M64 215.0h310" stroke="#e7e7e7"/>
+<text x="56.0" y="219.0" font-size="11" fill="#666666" text-anchor="end">50%</text>
+<path d="M64 157.5h310" stroke="#e7e7e7"/>
+<text x="56.0" y="161.5" font-size="11" fill="#666666" text-anchor="end">75%</text>
+<path d="M64 100.0h310" stroke="#e7e7e7"/>
+<text x="56.0" y="104.0" font-size="11" fill="#666666" text-anchor="end">100%</text>
+<text x="84.0" y="350.0" font-size="11" fill="#666666" text-anchor="middle">100%</text>
+<text x="151.5" y="350.0" font-size="11" fill="#666666" text-anchor="middle">50%</text>
+<text x="219.0" y="350.0" font-size="11" fill="#666666" text-anchor="middle">10%</text>
+<text x="286.5" y="350.0" font-size="11" fill="#666666" text-anchor="middle">1%</text>
+<text x="354.0" y="350.0" font-size="11" fill="#666666" text-anchor="middle">0.1%</text>
+<path d="M84.0 100.0L151.5 100.0L219.0 100.0L286.5 100.0L354.0 100.0" fill="none" stroke="#257de0" stroke-width="2"/>
+<circle cx="84.0" cy="100.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Exact search, 100%: 1.0</title></circle>
+<circle cx="151.5" cy="100.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Exact search, 50%: 1.0</title></circle>
+<circle cx="219.0" cy="100.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Exact search, 10%: 1.0</title></circle>
+<circle cx="286.5" cy="100.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Exact search, 1%: 1.0</title></circle>
+<circle cx="354.0" cy="100.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Exact search, 0.1%: 1.0</title></circle>
+<path d="M84.0 132.2L151.5 140.0L219.0 242.4L286.5 321.3L354.0 330.0" fill="none" stroke="#f47230" stroke-width="2"/>
+<circle cx="84.0" cy="132.2" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>Index, default, 100%: 0.86</title></circle>
+<circle cx="151.5" cy="140.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>Index, default, 50%: 0.826</title></circle>
+<circle cx="219.0" cy="242.4" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>Index, default, 10%: 0.381</title></circle>
+<circle cx="286.5" cy="321.3" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>Index, default, 1%: 0.038</title></circle>
+<circle cx="354.0" cy="330.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>Index, default, 0.1%: 0.0</title></circle>
+<path d="M84.0 132.2L151.5 140.0L219.0 159.8L286.5 147.6L354.0 181.7" fill="none" stroke="#00b894" stroke-width="2"/>
+<circle cx="84.0" cy="132.2" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>Index, iterative, 100%: 0.86</title></circle>
+<circle cx="151.5" cy="140.0" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>Index, iterative, 50%: 0.826</title></circle>
+<circle cx="219.0" cy="159.8" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>Index, iterative, 10%: 0.74</title></circle>
+<circle cx="286.5" cy="147.6" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>Index, iterative, 1%: 0.793</title></circle>
+<circle cx="354.0" cy="181.7" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>Index, iterative, 0.1%: 0.645</title></circle>
+<path d="M84.0 132.2L151.5 140.0L219.0 159.8L286.5 100.0L354.0 100.0" fill="none" stroke="#f2a600" stroke-width="2"/>
+<circle cx="84.0" cy="132.2" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"><title>Automatic, 100%: 0.86</title></circle>
+<circle cx="151.5" cy="140.0" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"><title>Automatic, 50%: 0.826</title></circle>
+<circle cx="219.0" cy="159.8" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"><title>Automatic, 10%: 0.74</title></circle>
+<circle cx="286.5" cy="100.0" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"><title>Automatic, 1%: 1.0</title></circle>
+<circle cx="354.0" cy="100.0" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"><title>Automatic, 0.1%: 1.0</title></circle>
+<text x="454.0" y="80.0" font-size="13" fill="#191919" >Readable by department</text>
+<path d="M454 330.0h310" stroke="#e7e7e7"/>
+<text x="446.0" y="334.0" font-size="11" fill="#666666" text-anchor="end">0%</text>
+<path d="M454 272.5h310" stroke="#e7e7e7"/>
+<text x="446.0" y="276.5" font-size="11" fill="#666666" text-anchor="end">25%</text>
+<path d="M454 215.0h310" stroke="#e7e7e7"/>
+<text x="446.0" y="219.0" font-size="11" fill="#666666" text-anchor="end">50%</text>
+<path d="M454 157.5h310" stroke="#e7e7e7"/>
+<text x="446.0" y="161.5" font-size="11" fill="#666666" text-anchor="end">75%</text>
+<path d="M454 100.0h310" stroke="#e7e7e7"/>
+<text x="446.0" y="104.0" font-size="11" fill="#666666" text-anchor="end">100%</text>
+<text x="474.0" y="350.0" font-size="11" fill="#666666" text-anchor="middle">100%</text>
+<text x="541.5" y="350.0" font-size="11" fill="#666666" text-anchor="middle">50%</text>
+<text x="609.0" y="350.0" font-size="11" fill="#666666" text-anchor="middle">10%</text>
+<text x="676.5" y="350.0" font-size="11" fill="#666666" text-anchor="middle">1%</text>
+<text x="744.0" y="350.0" font-size="11" fill="#666666" text-anchor="middle">0.1%</text>
+<path d="M474.0 100.0L541.5 100.0L609.0 100.0L676.5 100.0L744.0 100.0" fill="none" stroke="#257de0" stroke-width="2"/>
+<circle cx="474.0" cy="100.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Exact search, 100%: 1.0</title></circle>
+<circle cx="541.5" cy="100.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Exact search, 50%: 1.0</title></circle>
+<circle cx="609.0" cy="100.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Exact search, 10%: 1.0</title></circle>
+<circle cx="676.5" cy="100.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Exact search, 1%: 1.0</title></circle>
+<circle cx="744.0" cy="100.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Exact search, 0.1%: 1.0</title></circle>
+<path d="M474.0 132.2L541.5 154.0L609.0 285.1L676.5 323.8L744.0 329.8" fill="none" stroke="#f47230" stroke-width="2"/>
+<circle cx="474.0" cy="132.2" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>Index, default, 100%: 0.86</title></circle>
+<circle cx="541.5" cy="154.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>Index, default, 50%: 0.765</title></circle>
+<circle cx="609.0" cy="285.1" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>Index, default, 10%: 0.195</title></circle>
+<circle cx="676.5" cy="323.8" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>Index, default, 1%: 0.027</title></circle>
+<circle cx="744.0" cy="329.8" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>Index, default, 0.1%: 0.001</title></circle>
+<path d="M474.0 132.2L541.5 145.1L609.0 175.4L676.5 164.4L744.0 208.3" fill="none" stroke="#00b894" stroke-width="2"/>
+<circle cx="474.0" cy="132.2" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>Index, iterative, 100%: 0.86</title></circle>
+<circle cx="541.5" cy="145.1" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>Index, iterative, 50%: 0.804</title></circle>
+<circle cx="609.0" cy="175.4" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>Index, iterative, 10%: 0.672</title></circle>
+<circle cx="676.5" cy="164.4" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>Index, iterative, 1%: 0.72</title></circle>
+<circle cx="744.0" cy="208.3" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>Index, iterative, 0.1%: 0.529</title></circle>
+<path d="M474.0 132.2L541.5 145.1L609.0 175.4L676.5 100.0L744.0 100.0" fill="none" stroke="#f2a600" stroke-width="2"/>
+<circle cx="474.0" cy="132.2" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"><title>Automatic, 100%: 0.86</title></circle>
+<circle cx="541.5" cy="145.1" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"><title>Automatic, 50%: 0.804</title></circle>
+<circle cx="609.0" cy="175.4" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"><title>Automatic, 10%: 0.672</title></circle>
+<circle cx="676.5" cy="100.0" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"><title>Automatic, 1%: 1.0</title></circle>
+<circle cx="744.0" cy="100.0" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"><title>Automatic, 0.1%: 1.0</title></circle>
+<text x="64.0" y="374.0" font-size="12" fill="#666666" >Share of the text that the user may read. Recall@10.</text>
+</svg>
