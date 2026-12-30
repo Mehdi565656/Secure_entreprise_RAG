@@ -157,3 +157,7 @@ Uploading a file with the same name again replaces your earlier version. A file 
 - [Data: sources, licences and labels](data/README.md)
 - [Threat model](docs/threat-model.md)
 - [Decisions](docs/decisions.md)
+
+## Licence
+
+[MIT](LICENSE). Material from others is listed in the [third-party notices](THIRD_PARTY_NOTICES.md).

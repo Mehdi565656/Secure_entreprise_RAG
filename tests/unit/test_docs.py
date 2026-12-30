@@ -3,7 +3,12 @@ from pathlib import Path
 
 import pytest
 
-PAGES = [Path("README.md"), Path("data/README.md"), *sorted(Path("docs").glob("*.md"))]
+PAGES = [
+    Path("README.md"),
+    Path("THIRD_PARTY_NOTICES.md"),
+    Path("data/README.md"),
+    *sorted(Path("docs").glob("*.md")),
+]
 
 
 @pytest.mark.parametrize("page", PAGES, ids=str)

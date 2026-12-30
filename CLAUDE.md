@@ -2,7 +2,7 @@
 
 `SECURE_RAG_PLAN.md` is the specification. Read all of it before writing code.
 
-Current milestone: **M8 built, waiting for review.** It is the last one.
+All milestones, M0 to M8, are complete.
 
 ## Rules
 
@@ -40,9 +40,3 @@ The LLM is never the security boundary. Unauthorized text must not reach the rer
 | `make audit` | Check dependencies for known vulnerabilities |
 
 `README.md` lists the equivalents for a machine without Make.
-
-## This machine
-
-- Git: `D:\PROJECTS\Git\cmd\git.exe`
-- Ollama: `D:\PROJECTS\Ollama\app\ollama.exe`, with `OLLAMA_MODELS=D:\PROJECTS\Ollama\models`
-- Skills: `D:\PROJECTS\Skills`. Use `ponytail` for all coding work. Use `graphify` once the codebase is large enough that text search is slow.

@@ -2,6 +2,7 @@
 name = "secure-rag"
 version = "0.1.0"
 description = "Permission-aware RAG over internal documents, measured against a plain RAG baseline"
+license = "MIT"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "alembic>=1.20.1",
