@@ -1,7 +1,7 @@
 {
   "profile": "dev",
-  "date": "2026-12-29T01:14:33+00:00",
-  "git_commit": "6a6318542023de7652182986d79f6c94e8ee0d45",
+  "date": "2026-12-30T11:35:25+00:00",
+  "git_commit": "68388beb3ea20f446ed8e6e8a5b618cd2dffbffe",
   "uncommitted_changes": true,
   "decisions_compared": 276800,
   "allowed_by_oracle": 66546,
@@ -17,8 +17,8 @@
   "candidates": 19313,
   "forbidden_candidates": 0,
   "search_ms": {
-    "p50": 292,
-    "p95": 995
+    "p50": 274,
+    "p95": 925
   },
   "users": [
     {
