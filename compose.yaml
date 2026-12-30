@@ -117,6 +117,9 @@ services:
     volumes:
       - ./data/raw/bge-small-en-v1.5:/models/bge-small-en-v1.5:ro
       - ./data/raw/bge-reranker-base:/models/bge-reranker-base:ro
+    # Docker Desktop knows this name by itself. Docker on Linux needs the line.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:

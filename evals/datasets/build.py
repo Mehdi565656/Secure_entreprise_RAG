@@ -24,7 +24,7 @@ from evals.datasets.corpus import (
     second_tenant,
     split_questions,
 )
-from evals.datasets.download import DOCUMENTS, ORGFORGE, QUESTIONS, download
+from evals.datasets.download import DOCUMENTS, MODELS, ORGFORGE, QUESTIONS, download
 from evals.datasets.labels import COLUMNS, label
 from evals.datasets.validate import validate
 
@@ -169,7 +169,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("profile", choices=PROFILES)
     name = parser.parse_args().profile
-    for source in SOURCES:
+    for source in (*SOURCES, *MODELS):  # the application needs the models as well
         download(source)
     if problems := build(name, PROFILES[name]):
         raise SystemExit("\n".join([f"{len(problems)} problems", *problems[:20]]))
