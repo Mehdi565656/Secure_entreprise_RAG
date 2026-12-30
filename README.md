@@ -46,6 +46,7 @@ The first answer is slow, because the models have to load. The [demo script](doc
 |---|---|
 | "Something is not working right now" after a question | Check that Ollama is running and that `ollama list` shows the model |
 | The same on Linux | Ollama listens only to its own machine there, which excludes Docker. Start it with `OLLAMA_HOST=0.0.0.0`, and block port 11434 from other machines |
+| "health check failed" in the output of step 5 | Normal while Keycloak starts. The step has worked if it ends without an error |
 | A port is already in use | Stop the program that uses 8000 or 8080 |
 | Passwords are refused after `.env` was replaced | The databases keep their first passwords. `docker compose down --volumes` starts again. **It deletes the local databases** |
 

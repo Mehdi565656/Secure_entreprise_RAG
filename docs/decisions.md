@@ -201,3 +201,11 @@ All numbers are in `reports/final/results.md`, which `make report` writes from t
 | The app container knows the name `host.docker.internal` on Linux too | Docker sets it by itself only in Docker Desktop. |
 | The demo shows B0 from a saved run | Section 14 wants the attack on B0 and B2. B0 has no pages, and it must not be reachable from the application. |
 | A test checks the links and test names in the documents | The security report is only useful if the tests it names exist. |
+
+### Acceptance test of M8
+
+On 2026-12-30 the README was followed from a new clone in another folder, with new passwords, new databases and every download repeated, but on the same Windows PC. Docker, uv, Ollama and the language model were already installed, and Docker reused its stored image layers.
+
+- `make up` took 68 seconds, and `make demo` 5 minutes for 675 documents.
+- A script then went through steps 1 to 4 of `docs/demo.md` over the real pages, signed in through Keycloak as five people. All 12 checks passed.
+- Not tested: Linux, macOS and a computer without any of the tools. CI starts the application on Linux, but without the demo or a language model.
