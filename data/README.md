@@ -1,6 +1,6 @@
 # Data
 
-`make data PROFILE=tiny` (or `dev`, `bench`) builds a document set. `make attacks` selects the injection attacks. Both download what they need first, check it against a pinned checksum, and stop if it does not match.
+`make data PROFILE=tiny` (or `dev`, `bench`) builds a document set and fetches the search models. `make attacks` selects the injection attacks. Both download what they need first, check it against a pinned checksum, and stop if it does not match.
 
 | Folder | In Git | Contents |
 |---|---|---|

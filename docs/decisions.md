@@ -191,3 +191,13 @@ All numbers are in `reports/final/results.md`, which `make report` writes from t
 - The structured prompt stops most attacks: without it 27 succeed. Without the output guard it would then be 47. Removing the cleaning made no measurable difference (1 instead of 2).
 - The judge is weak. It agrees with the AI hand scores on 60% of the facts and accepts too many, so the judged 82.6% correct answers are too good. The hand scores found all expected facts in 24 of 50 answers.
 - The access labels were checked by an AI review, which found 10.8% of its sample wrong.
+
+## M8 (2026-12-30)
+
+| Decision | Reason |
+|---|---|
+| `make data` also downloads the search models | Only `make ingest` did, which the demo does not use. On a new computer `make demo` could not have worked. |
+| The README asks for the data before `make up` | Otherwise Docker creates the missing model folders itself, and on Linux they then belong to root. |
+| The app container knows the name `host.docker.internal` on Linux too | Docker sets it by itself only in Docker Desktop. |
+| The demo shows B0 from a saved run | Section 14 wants the attack on B0 and B2. B0 has no pages, and it must not be reachable from the application. |
+| A test checks the links and test names in the documents | The security report is only useful if the tests it names exist. |

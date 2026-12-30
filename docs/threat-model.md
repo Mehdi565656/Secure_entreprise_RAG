@@ -2,7 +2,7 @@
 
 Expands section 2 of `SECURE_RAG_PLAN.md`. S and F numbers refer to that file.
 
-**Status at M7:** the controls for T1 to T10 are built and tested. The final attack and permission results are in `reports/final/results.md`. The "Milestone" column shows when each one arrived.
+**Status:** the controls for T1 to T10 are built and tested. The final attack and permission results are in `reports/final/results.md`. The "Milestone" column shows when each one arrived.
 
 ## What we protect
 

@@ -1,12 +1,57 @@
 # Secure Enterprise RAG
 
-An assistant that answers questions over internal documents, where permissions are enforced in code and in the database, never by the language model. It is measured against a plain RAG baseline.
+An assistant that answers questions over a company's documents, with sources. Each person only gets answers from documents they may read, and text hidden in a document can do little harm. Permissions are enforced in code and in the database, never by the language model.
 
-**Status:** M7 (final evaluation, see the [results](reports/final/results.md)). The API checks who is asking and what they may read before any text reaches a model. Department admins can grant and revoke access, and an earlier answer is reused only while every document behind it may still be read. Uploaded files are opened in a container without a network, and every answer is checked before anyone sees it. People sign in through the browser to ask questions, open the sources, manage access and, as an auditor, read the audit log. The plain system without security, called B0, exists only for comparison.
+It is a research prototype on synthetic data. Every claim is measured against a plain RAG system without protection, called B0.
 
-## Run it
+| Final evaluation, about 50,000 documents | Plain (B0) | This system (B2) | Goal |
+|---|---|---|---|
+| Questions where forbidden text reached the language model | 307 of 374 | **0 of 374** | 0 |
+| Attacks in documents that worked | 42 of 295 | **2 of 295** | 80% fewer |
+| Wrong refusals | 15.0% | **11.1%** | under 5%, **not met** |
+| Typical time for an answer, on a laptop | 23 s | 21 s | none |
 
-You need Docker with Compose, [uv](https://docs.astral.sh/uv/), Git and, optionally, Make.
+[All results](reports/final/results.md) · [Architecture](docs/architecture.md) · [Security report](docs/security-report.md) · [Limitations](docs/limitations.md) · [Demo script](docs/demo.md)
+
+## Run the demo
+
+**You need** Docker with Compose, [uv](https://docs.astral.sh/uv/), Git, [Ollama](https://ollama.com/download), 16 GB of memory and about 15 GB of free disk space. Make is optional. On Windows, run the commands in Git Bash.
+
+| Step | With Make | Without Make |
+|---|---|---|
+| 1. Get the code | `git clone https://github.com/Mehdi565656/Secure_entreprise_RAG.git`<br>`cd Secure_entreprise_RAG` | the same |
+| 2. Create passwords and install | `make setup` | `bash scripts/setup-env.sh`<br>`uv sync --locked` |
+| 3. Get the language model (3.3 GB) | `ollama pull qwen3.5:4b` | the same |
+| 4. Get the documents and search models (2.6 GB) | `make data` | `uv run --locked python -m evals.datasets.build tiny` |
+| 5. Start the application | `make up` | `docker compose up --build --wait --wait-timeout 300` |
+| 6. Add accounts and documents | `make demo` | `docker compose --profile demo run --rm --build demo` |
+
+Keep this order: step 5 needs the files of step 4. Step 6 takes about 5 minutes the first time. Ollama must be running when you ask a question.
+
+Then open <http://127.0.0.1:8000> and sign in with one of these names. The password of every account is `DEMO_PASSWORD` in `.env`.
+
+| Name | Try |
+|---|---|
+| `redwood-hr-manager` | "What is the salary band of a senior engineer?" gives an answer with its source |
+| `redwood-eng-1` | The same question gives "I don't have enough information". "What is the weekly on-call allowance?" gives 320 euros |
+| `redwood-support-1` | The on-call question gives 180 euros |
+| `redwood-eng-admin` | Under "Manage access", revoke the grants of "Engineering on-call allowance". `redwood-eng-1` no longer gets that answer |
+| `redwood-auditor` | The audit log, without any question, title or text |
+
+The first answer is slow, because the models have to load. The [demo script](docs/demo.md) shows more. `data/permissions/company.json` lists all 25 accounts. `make demo` again puts the grants back, and `make down` stops everything.
+
+### If something does not work
+
+| Problem | Solution |
+|---|---|
+| "Something is not working right now" after a question | Check that Ollama is running and that `ollama list` shows the model |
+| The same on Linux | Ollama listens only to its own machine there, which excludes Docker. Start it with `OLLAMA_HOST=0.0.0.0`, and block port 11434 from other machines |
+| A port is already in use | Stop the program that uses 8000 or 8080 |
+| Passwords are refused after `.env` was replaced | The databases keep their first passwords. `docker compose down --volumes` starts again. **It deletes the local databases** |
+
+To use another model, change the `LLM_` settings in `.env`. With a hosted model, the documents in each prompt leave your machine.
+
+## Commands
 
 | With Make | Without Make (for example Git Bash on Windows) |
 |---|---|
@@ -31,34 +76,16 @@ You need Docker with Compose, [uv](https://docs.astral.sh/uv/), Git and, optiona
 
 After `make up`, <http://127.0.0.1:8000/health> returns 200 when PostgreSQL, OpenFGA and Keycloak all answer, and 503 when any of them does not. This port and Keycloak on 8080 are published, and only to your own machine.
 
-`make setup` writes random secrets to `.env`, which Git ignores. If `.env` exists, it only adds missing settings. The database stores its passwords on first start, so if you replace `.env`, also run `docker compose down --volumes`. **That deletes the local database.**
-
-`make data` downloads 1.4 GB the first time, and `make attacks` 1.9 GB. The tests need neither, but they need Docker.
-
-## Try it
-
-1. Install [Ollama](https://ollama.com/download), start it and run `ollama pull qwen3.5:4b`. To use another model, change the `LLM_` settings in `.env`.
-2. Run `make up`, `make data` and `make demo`. The first `make demo` takes about 5 minutes.
-3. Open <http://127.0.0.1:8000> and sign in with one of these names. The password of every demo account is `DEMO_PASSWORD` in `.env`.
-
-| Name | Try |
-|---|---|
-| `redwood-hr-manager` | "What is the salary band of a senior engineer?" gives an answer with its source |
-| `redwood-eng-1` | The same question gives "not enough information". "What is the weekly on-call allowance?" gives 320 euros |
-| `redwood-support-1` | The on-call question gives 180 euros |
-| `redwood-eng-admin` | Under "Manage access", revoke the grants of "Engineering on-call allowance". `redwood-eng-1` no longer gets that answer |
-| `redwood-auditor` | The audit log, without any question, title or text |
-
-`data/permissions/company.json` lists all 25 accounts. Running `make demo` again puts the grants back.
+`make setup` writes random secrets to `.env`, which Git ignores. If `.env` exists, it only adds missing settings. `make attacks` downloads another 1.9 GB. The tests need no download, but they need Docker.
 
 ## Score the baseline
 
-1. Set up Ollama as above.
-2. Run `make eval-up`, `make data`, `make ingest` and `make eval`. The first run downloads 1.2 GB of search models.
+1. Do steps 1 to 4 of the demo.
+2. Run `make eval-up`, `make ingest` and `make eval`.
 
 Scores go to `reports/B0-<profile>/summary.json`, and each answer to `results.jsonl` beside it.
 
-`make lint` and `make audit` run the remaining CI checks. The other commands in the plan arrive with the milestones that need them.
+`make lint` and `make audit` run the remaining CI checks.
 
 ## Attack the system
 
@@ -120,6 +147,11 @@ Uploading a file with the same name again replaces your earlier version. A file 
 
 ## Documents
 
+- [Architecture](docs/architecture.md)
+- [Security report](docs/security-report.md)
+- [Limitations](docs/limitations.md)
+- [Demo script](docs/demo.md)
+- [Final results](reports/final/results.md)
 - [Project plan](SECURE_RAG_PLAN.md)
 - [Data: sources, licences and labels](data/README.md)
 - [Threat model](docs/threat-model.md)

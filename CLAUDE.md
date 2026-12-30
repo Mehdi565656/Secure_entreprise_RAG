@@ -2,7 +2,7 @@
 
 `SECURE_RAG_PLAN.md` is the specification. Read all of it before writing code.
 
-Current milestone: **M7 built, waiting for review.** Do not start M8 without approval.
+Current milestone: **M8 built, waiting for review.** It is the last one.
 
 ## Rules
 
@@ -24,7 +24,7 @@ The LLM is never the security boundary. Unauthorized text must not reach the rer
 | `make setup` | Create `.env` with random secrets and install dependencies |
 | `make up` / `make down` | Start or stop all services |
 | `make demo` | Add the demo accounts and documents to the running application |
-| `make data PROFILE=tiny` | Build a document set: `tiny`, `dev` or `bench` |
+| `make data PROFILE=tiny` | Get the search models and build a document set: `tiny`, `dev` or `bench` |
 | `make attacks` | Select the injection attacks |
 | `make eval-up` | Start the separate database and permission server for the evaluation |
 | `make ingest PROFILE=tiny` | Load a document set into that database |
